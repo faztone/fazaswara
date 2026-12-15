@@ -35,8 +35,7 @@ jobs:
   deploy:
     needs: build
     if: >-
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
-      vars.FIREBASE_WIF_PROVIDER != '' && vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT != ''
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -55,8 +54,8 @@ jobs:
       - uses: google-github-actions/auth@v3
         id: auth
         with:
-          workload_identity_provider: ${{ vars.FIREBASE_WIF_PROVIDER }}
-          service_account: ${{ vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+          workload_identity_provider: projects/177028657364/locations/global/workloadIdentityPools/fazaswara-ci/providers/github-main
+          service_account: github-fazaswara-deploy@fazaswara-a1a61.iam.gserviceaccount.com
           token_format: access_token
       - name: Publish Firebase rules and Hosting
         env:
@@ -65,11 +64,3 @@ jobs:
           node publish-rules.mjs
           node publish-hosting.mjs
 
-  configuration-notice:
-    needs: build
-    if: >-
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
-      (vars.FIREBASE_WIF_PROVIDER == '' || vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT == '')
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "::warning::Firebase deploy is not configured. Set the two repository variables after provisioning the authorized deploy identity."
