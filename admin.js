@@ -1,4 +1,4 @@
-import { configured, connect, errorText } from './backend.js';
+import { configured, connect, errorText, sampleCourses } from './backend.js';
 const $ = s => document.querySelector(s);
 const status = $('#admin-status'), login = $('#login-form'), editor = $('#course-form');
 let services, editId = null, unsub = [], courses = [], bookings = [];
@@ -20,6 +20,7 @@ function clearDashboard() {
 }
 function renderCourses() {
   const root = $('#admin-courses'); root.replaceChildren();
+  $('#seed-courses').hidden = courses.length > 0;
   $('#count-courses').textContent = courses.filter(c => c.active).length;
   if (!courses.length) root.append(el('p', 'Belum ada program.', 'muted'));
   courses.forEach(c => {
@@ -35,6 +36,21 @@ function renderCourses() {
     row.append(info, edit); root.append(row);
   });
 }
+$('#seed-courses').addEventListener('click', async () => {
+  const button = $('#seed-courses'); button.disabled = true;
+  try {
+    const { db, dbSdk: s } = services;
+    await s.runTransaction(db, async transaction => {
+      const refs = sampleCourses.map(c => s.doc(db, 'courses', c.id));
+      const existing = await Promise.all(refs.map(ref => transaction.get(ref)));
+      sampleCourses.forEach(({ id, ...course }, index) => {
+        if (!existing[index].exists()) transaction.set(refs[index], course);
+      });
+    });
+    say('Program Piano dan Gitar siap.');
+  } catch (e) { say(errorText(e)); }
+  finally { button.disabled = false; }
+});
 function renderBookings() {
   const root = $('#admin-bookings'); root.replaceChildren();
   $('#count-new').textContent = bookings.filter(b => b.status === 'new').length;
