@@ -28,3 +28,4 @@ await mkdir('dist/student', { recursive: true });
 const studentPage = await readFile('student.html', 'utf8');
 await writeFile('dist/student/index.html', studentPage.replace('<head>', '<head><base href="../">'));
 console.log('Website siap di folder dist.');
+await import('./school-build.mjs');

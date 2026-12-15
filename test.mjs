@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import './registration.test.mjs';
+import './school.test.mjs';
 import { normalizeStudentProfile, normalizeGrade } from './student-profile.js';
 import { access, readFile } from 'node:fs/promises';
 import { adminPages } from './admin-nav.js';

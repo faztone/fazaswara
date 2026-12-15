@@ -26,6 +26,11 @@ jobs:
           node-version: 22
       - run: npm run build
       - run: node test.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npx --yes firebase-tools@14.15.2 emulators:exec --only auth,firestore --project demo-fazaswara "node school-rules.test.mjs"
       - uses: actions/upload-artifact@v4
         with:
           name: firebase-site
@@ -62,5 +67,6 @@ jobs:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
           node publish-rules.mjs
+          node school-seed.mjs
           node publish-hosting.mjs
 
