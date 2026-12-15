@@ -17,4 +17,31 @@
 <button class="primary" type="submit">Simpan program</button> <button class="outline" id="cancel-edit" type="button" hidden>Batal edit</button></form>
 <div id="admin-courses"></div></section>
 <section class="panel admin-block"><h3>Pendaftaran masuk</h3><div id="admin-bookings"></div></section>
-</div></main><script type="module" src="admin.js"></script></body></html>
+<section class="panel admin-block" id="student-management">
+<h3>Kelola pembelajaran murid</h3><p>Daftarkan akun murid dan kelola materi dashboard.</p>
+<form id="enroll-form" class="admin-form">
+<label>Nama murid<input name="name" maxlength="80" required></label>
+<label>Email<input name="email" type="email" required></label>
+<label>Kata sandi awal<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
+<label>UID akun yang sudah ada (opsional)<input name="uid" maxlength="128" placeholder="Isi jika akun Auth sudah dibuat"></label>
+<div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
+<label>Grade<select name="grade"><option value="0">0 Discovery</option><option value="1">1 Foundation</option><option value="2">2 Development</option><option value="3">3 Intermediate</option><option value="4">4 Advanced</option><option value="5">5 Performance</option></select></label></div>
+<fieldset id="placement-rubric"><legend>Placement Assessment</legend></fieldset>
+<button class="primary">Daftarkan murid</button></form>
+<p id="learning-status" role="status" class="notice"></p>
+<hr><h3>Materi dan evaluasi</h3>
+<label>Pilih murid<select id="student-select"><option value="">Pilih murid</option></select></label>
+<form id="entry-form" class="admin-form">
+<label>Jenis<select name="type"><option value="assignment">Practice Assignment</option><option value="schedule">Lesson Schedule</option><option value="feedback">Teacher Feedback</option></select></label>
+<label>Judul<input name="title" maxlength="100" required></label>
+<label>Tanggal<input name="date" type="date" required></label>
+<label>Detail<textarea name="body" maxlength="2000" required></textarea></label>
+<button class="primary">Simpan materi</button></form>
+<form id="assessment-form" class="admin-form admin-block">
+<h3>Assessment grade</h3><fieldset id="assessment-rubric"><legend>Penilaian performa</legend></fieldset><label>Hasil<select name="result"><option value="pass">Lulus dan terbitkan sertifikat</option><option value="retry">Perlu latihan lagi</option></select></label>
+<label>Catatan ujian<textarea name="note" maxlength="2000" required></textarea></label>
+<button class="primary">Simpan hasil ujian</button></form>
+<div id="learning-entries"></div>
+</section>
+</div></main><script type="module" src="admin.js"></script><script type="module" src="learning-admin.js"></script></body></html>
+
