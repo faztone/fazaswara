@@ -150,3 +150,18 @@ if (supabaseConfig.publishableKey) {
     finally { button.disabled = false; }
   });
 }
+
+// Search from the hero uses the same catalog filters.
+const heroSearch = $('#hero-search');
+function goToCatalog(query = '', category = 'Semua') {
+  $('#search').value = query;
+  filter = category;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('selected', b.dataset.filter === category));
+  render();
+  document.querySelector('#program').scrollIntoView({ behavior: 'smooth' });
+}
+$('#hero-search-go').addEventListener('click', () => goToCatalog(heroSearch.value.trim()));
+heroSearch.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); goToCatalog(heroSearch.value.trim()); }
+});
+document.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () => goToCatalog('', b.dataset.quick)));
