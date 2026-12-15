@@ -2,7 +2,7 @@ import { connect, errorText } from './backend.js';
 import { criteria } from './curriculum.js';
 import { firebaseConfig } from './firebase-config.js';
 const $ = s => document.querySelector(s);
-let svc, students = [], unsub, entriesUnsub, generation = 0;
+let svc, students = [], unsub, entriesUnsub, songUnsub, generation = 0;
 const say = msg => { $('#learning-status').textContent = msg; };
 for (const id of ['placement-rubric','assessment-rubric']) {
   const root = $('#' + id);
@@ -42,6 +42,21 @@ function watchEntries() {
   }, e => say(errorText(e)));
 }
 $('#student-select').onchange = watchEntries;
+$('#song-form').onsubmit = async e => {
+  e.preventDefault(); if (!svc) return;
+  const form = e.currentTarget, f = form.elements, button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    const url = f.url.value.trim();
+    if (url && new URL(url).protocol !== 'https:') throw new Error('Gunakan tautan HTTPS.');
+    const { db, dbSdk:s } = svc;
+    await s.addDoc(s.collection(db,'songLibrary'), {
+      title:f.title.value.trim(), instrument:f.instrument.value, grade:Number(f.grade.value),
+      focus:f.focus.value.trim(), url
+    });
+    form.reset(); say('Lagu ditambahkan ke perpustakaan.');
+  } catch(e) { say(errorText(e)); } finally { button.disabled = false; }
+};
 const enroll = $('#enroll-form');
 enroll.elements.uid.oninput = () => { enroll.elements.password.required = !enroll.elements.uid.value.trim(); };
 enroll.onsubmit = async e => {
@@ -127,6 +142,8 @@ connect().then(services => {
     const current = ++generation;
     if (unsub) unsub();
     if (entriesUnsub) entriesUnsub();
+    if (songUnsub) songUnsub();
+    $('#admin-song-list').replaceChildren();
     students = []; renderStudents(); $('#learning-entries').replaceChildren();
     if (!user) return;
     try {
@@ -135,6 +152,19 @@ connect().then(services => {
       unsub = s.onSnapshot(s.collection(db,'students'), snap => {
         students = snap.docs.map(d => ({...d.data(),id:d.id})).sort((a,b) => a.name.localeCompare(b.name));
         renderStudents();
+      }, e => say(errorText(e)));
+      songUnsub = s.onSnapshot(s.collection(db,'songLibrary'), snap => {
+        const root = $('#admin-song-list'); root.replaceChildren();
+        snap.docs.forEach(doc => {
+          const item = doc.data(), row = document.createElement('div'), label = document.createElement('span');
+          row.className = 'record'; label.textContent = item.title + ' · ' + item.instrument + ' · Grade ' + item.grade;
+          const button = document.createElement('button'); button.className = 'outline'; button.textContent = 'Hapus';
+          button.onclick = async () => {
+            if (!confirm('Hapus lagu ini dari perpustakaan?')) return;
+            try { await s.deleteDoc(doc.ref); say('Lagu dihapus.'); } catch(e) { say(errorText(e)); }
+          };
+          row.append(label,button); root.append(row);
+        });
       }, e => say(errorText(e)));
     } catch(e) { say(errorText(e)); }
   });
