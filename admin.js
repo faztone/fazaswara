@@ -139,9 +139,9 @@ if (!configured) {
         const admin = await s.getDoc(s.doc(db, 'admins', user.uid));
         if (current !== generation) return;
         if (!admin.exists() || admin.data().enabled !== true) {
-          say('Akun ini belum terdaftar sebagai admin.');
-          await a.signOut(auth);
-          say('Akun ini belum terdaftar sebagai admin.'); return;
+          $('#logout').hidden = false;
+          say('Akun ini tidak memiliki akses admin. Gunakan akun admin untuk melanjutkan.');
+          return;
         }
         $('#login-panel').hidden = true; $('#dashboard').hidden = false; $('#logout').hidden = false;
         say(''); subscribe();
