@@ -2,7 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 const project = 'fazaswara-a1a61';
-const token = execFileSync('gcloud',['auth','print-access-token'],{encoding:'utf8'}).trim();
+const token = process.env.GOOGLE_OAUTH_ACCESS_TOKEN ||
+  execFileSync('gcloud',['auth','print-access-token'],{encoding:'utf8'}).trim();
 const base = 'https://firebaserules.googleapis.com/v1/';
 const headers = { Authorization:'Bearer ' + token, 'Content-Type':'application/json', 'x-goog-user-project':project };
 async function api(path, method = 'GET', body) {
@@ -15,6 +16,11 @@ try {
   const release = 'projects/' + project + '/releases/cloud.firestore';
   const previous = await api(release);
   const content = await readFile('firestore.rules','utf8');
+  const current = await api(previous.rulesetName);
+  if (current.source?.files?.some(file => file.name === 'firestore.rules' && file.content === content)) {
+    console.log('Firestore rules unchanged');
+    process.exit(0);
+  }
   const ruleset = await api('projects/' + project + '/rulesets','POST', {
     source:{files:[{name:'firestore.rules',content}]}
   });
