@@ -7,11 +7,27 @@
 <header class="student-header"><a class="brand" href="index.html"><span class="mark">♫</span><span>FAZASWARA<small>STUDENT SPACE</small></span></a><a class="outline" href="index.html">Website utama</a></header>
 <main class="student-wrap">
 <section id="student-login" class="panel login-card">
-<span class="eyebrow">STUDENT SPACE</span><h1>Login murid</h1>
-<p>Masuk dengan akun yang diberikan pengajar untuk melihat pembelajaranmu.</p>
+<span class="eyebrow">STUDENT SPACE</span><h1>Akun murid</h1>
+<div id="auth-tabs" class="auth-tabs" aria-label="Pilihan akun">
+<button type="button" data-auth="login" aria-pressed="true">Sign in</button>
+<button type="button" data-auth="register" aria-pressed="false">Daftar murid</button>
+</div>
+<p id="auth-description">Masuk untuk melihat pembelajaranmu.</p>
 <form id="student-login-form"><label>Email<input type="email" name="email" autocomplete="username" required></label>
 <label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label>
-<button class="primary">Masuk</button></form>
+<button class="primary">Sign in</button></form>
+<form id="student-register-form" hidden>
+<label>Nama lengkap<input name="name" maxlength="80" autocomplete="name" required></label>
+<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label id="register-password">Kata sandi<input type="password" name="password" minlength="6" autocomplete="new-password" required></label>
+<label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
+<button class="primary">Kirim pendaftaran</button>
+</form>
+<section id="application-status" hidden>
+<h2 id="application-title">Menunggu persetujuan</h2>
+<p id="application-message"></p>
+<button id="application-logout" type="button" class="outline">Keluar</button>
+</section>
 </section>
 <p id="student-status" class="notice" role="status" hidden></p>
 <div id="student-dashboard" hidden>
