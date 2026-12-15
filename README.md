@@ -54,3 +54,17 @@ Setelah login admin, tambahkan program Piano dan Gitar lewat dashboard. Pendafta
 Tanpa konfigurasi Firebase, katalog menampilkan contoh lokal. Pendaftaran hanya menyiapkan pesan untuk disalin dan tidak tersimpan. Login admin memerlukan Firebase yang sudah dikonfigurasi.
 
 Pendaftaran dan ulasan publik memerlukan perlindungan spam sebelum menerima trafik besar, misalnya App Check serta pembatasan permintaan melalui backend terkelola. Belum ada pembayaran otomatis atau penjadwalan otomatis.
+
+
+## Alur GitHub → Firebase
+
+- Semua kode, kurikulum, dan Firestore Rules disimpan di GitHub.
+- Pull request menjalankan build dan pemeriksaan. Push ke `main` menjalankan build dan deploy Firebase Hosting serta Firestore Rules bila identitas deploy sudah dikonfigurasi.
+- Domain tetap https://fazaswara-a1a61.web.app/ . Firebase Hosting melayani file web pada domain ini, Authentication dan Firestore menangani akun serta data.
+- Tidak ada deployment ke GitHub Pages.
+
+### Konfigurasi CI satu kali
+
+Siapkan identitas Workload Identity Federation yang dibatasi ke repository `faztone/fazaswara` dan branch `main`, beserta service account dengan izin deploy Hosting dan Rules yang disetujui pemilik project. Di GitHub Settings → Secrets and variables → Actions → Variables, isi `FIREBASE_WIF_PROVIDER` dengan nama resource provider dan `FIREBASE_DEPLOY_SERVICE_ACCOUNT` dengan email service account. Tidak perlu menyimpan private key di GitHub.
+
+Sebelum kedua variabel tersedia, workflow hanya membangun dan menguji. Periksa tab Actions untuk status deploy. Workflow dapat dijalankan ulang melalui Run workflow pada branch main.
