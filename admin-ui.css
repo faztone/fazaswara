@@ -1,0 +1,118 @@
+.admin-site {
+  --admin-ink:#172b40;
+  --admin-muted:#58697b;
+  --admin-line:#dce3e9;
+  --admin-accent:#176c72;
+  --admin-soft:#e6f2f1;
+  color:var(--admin-ink);
+  background:#f4f6f8;
+  min-height:100vh;
+}
+.admin-header {background:#fff;border-bottom:1px solid var(--admin-line)}
+.admin-header-inner {
+  max-width:1480px;margin:auto;padding:12px clamp(16px,3vw,40px);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.admin-header-actions {display:flex;gap:8px;align-items:center}
+.admin-shell {max-width:1480px;margin:auto;padding:clamp(16px,3vw,40px)}
+.admin-login {max-width:460px;margin:clamp(24px,7vh,90px) auto;padding:clamp(22px,4vw,36px)}
+.admin-login h1,.admin-page-heading h1 {font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-.045em;margin:8px 0}
+.admin-site p {color:var(--admin-muted)}
+.admin-layout {display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(20px,3vw,42px);align-items:start}
+.admin-sidebar {
+  position:sticky;top:18px;background:#fff;border:1px solid var(--admin-line);
+  border-radius:18px;padding:16px 10px;
+}
+.sidebar-label,.admin-page-heading .eyebrow {font-size:11px;letter-spacing:1.4px;font-weight:750;color:var(--admin-accent)}
+.sidebar-label {padding:4px 12px 12px;color:var(--admin-muted)}
+#admin-nav {display:grid;gap:4px}
+#admin-nav a {
+  display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;
+  color:var(--admin-muted);font-size:14px;font-weight:650;line-height:1.4;
+}
+#admin-nav a:hover {background:#f1f5f7;color:var(--admin-ink)}
+#admin-nav a[aria-current=page] {background:var(--admin-soft);color:#12575c}
+#admin-nav svg {
+  width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+.nav-count {
+  margin-left:auto;border-radius:20px;background:#176c72;color:#fff;
+  min-width:24px;padding:2px 6px;text-align:center;font-size:11px;
+}
+.admin-content {min-width:0}
+.admin-page-heading {margin:0 0 24px}
+.admin-page-heading p {margin:4px 0 0;font-size:16px}
+.admin-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat-card,.admin-card {
+  background:#fff;border:1px solid var(--admin-line);border-radius:16px;
+  box-shadow:0 2px 8px #17314a08;
+}
+.stat-card {padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.stat-card:hover,.quick-links a:hover {border-color:var(--admin-accent)}
+.stat-card span {font-size:13px;font-weight:650;color:var(--admin-muted)}
+.stat-card strong {font-size:clamp(28px,3vw,40px);line-height:1.2;color:var(--admin-ink)}
+.stat-card small,.quick-links span {font-size:13px;color:var(--admin-muted)}
+.admin-card {padding:clamp(18px,2.5vw,30px);margin-bottom:18px}
+.admin-card h2 {font-size:clamp(22px,2.3vw,30px);margin:0 0 6px}
+.admin-card > p,.card-heading p {margin:0 0 18px}
+.quick-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick-links a {border:1px solid var(--admin-line);border-radius:12px;padding:14px;display:grid;gap:4px}
+.admin-list {display:grid;gap:10px;margin-top:14px}
+.admin-site .record {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  flex-wrap:wrap;background:#f9fbfc;border:1px solid var(--admin-line);
+  border-radius:12px;padding:15px;margin:0;
+}
+.admin-site .record strong {font-size:16px;color:var(--admin-ink)}
+.admin-site .record p {font-size:14px;margin:3px 0;overflow-wrap:anywhere}
+.admin-site .record-actions {display:flex;gap:8px;flex-wrap:wrap}
+.admin-site .primary {background:var(--admin-accent);color:white;border-radius:10px}
+.admin-site .primary:hover {background:#12575c}
+.admin-site .outline {border-radius:10px;border-color:var(--admin-line);background:#fff;color:var(--admin-ink)}
+.admin-site .admin-form {max-width:680px}
+.admin-site .admin-form label,.admin-site .filter-label,.booking-status {color:var(--admin-ink)}
+.admin-site .admin-form input,.admin-site .admin-form select,.admin-site .admin-form textarea,
+.admin-site .filter-label select,.admin-site .booking-status select,.admin-site #student-select {
+  border:1px solid #cdd8e2;border-radius:9px;background:#fff;color:var(--admin-ink);
+  padding:10px 12px;width:100%;min-width:0;
+}
+.admin-site .admin-form .check-label {display:flex;align-items:center;gap:8px}
+.admin-site .check-label input {width:auto;margin:0;accent-color:var(--admin-accent)}
+.admin-site fieldset {border:1px solid var(--admin-line);border-radius:12px;margin:14px 0;padding:14px}
+.admin-site legend {font-weight:700;padding:0 5px}
+.admin-site .form-panel {margin-top:18px}
+.form-panel summary {cursor:pointer;font-weight:750;color:var(--admin-accent);padding:5px 0}
+.form-panel[open] summary {margin-bottom:14px}
+.card-heading {display:flex;align-items:start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.filter-label,.booking-status {font-size:13px;font-weight:700}
+.filter-label select,.booking-status select {margin-top:4px}
+.list-summary {font-size:14px}
+.empty-state {background:#f5f8fa;border-radius:10px;padding:16px;margin:0}
+.admin-site .notice {background:var(--admin-soft);color:var(--admin-ink);border:1px solid #c3dfdc}
+.admin-site .notice:empty {display:none}
+#admin-status:not(:empty) {max-width:1400px;margin:0 auto 16px}
+#learning-status:not(:empty) {margin:0 0 16px}
+@media(max-width:1100px) {
+  .admin-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick-links {grid-template-columns:1fr}
+}
+@media(max-width:800px) {
+  .admin-layout {grid-template-columns:1fr;gap:20px}
+  .admin-sidebar {position:static;padding:10px;border-radius:14px}
+  .sidebar-label {padding:2px 8px 8px}
+  #admin-nav {display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}
+  #admin-nav a {white-space:nowrap;flex:0 0 auto;padding:9px 10px}
+  .admin-header-actions .outline {font-size:12px;padding:8px 10px}
+  .admin-page-heading {margin-bottom:16px}
+}
+@media(max-width:480px) {
+  .admin-header-inner {padding:10px 14px}
+  .admin-site .brand {font-size:15px;gap:4px}
+  .admin-site .brand .brand-symbol {width:30px;height:30px;flex-basis:30px}
+  .admin-shell {padding:14px}
+  .stat-card {padding:12px}
+  .admin-site .record-actions {width:100%}
+  .admin-site .record-actions button {flex:1}
+  .admin-site .form-row {grid-template-columns:1fr}
+}

@@ -10,11 +10,11 @@ const el = (tag, text, cls) => {
   return n;
 };
 function resetEditor() {
-  editId = null; editor.reset(); $('#cancel-edit').hidden = true;
+  editId = null; editor.reset(); $('#cancel-edit').hidden = true; $('#course-panel').open = false;
 }
 function clearDashboard() {
   unsub.forEach(fn => fn()); unsub = []; courses = []; bookings = [];
-  $('#dashboard').hidden = true; $('#login-panel').hidden = false;
+  $('#dashboard').hidden = true; $('#login-panel').hidden = false; $('#logout').hidden = true;
   $('#admin-courses').replaceChildren(); $('#admin-bookings').replaceChildren();
   resetEditor();
 }
@@ -31,6 +31,7 @@ function renderCourses() {
       editId = c.id;
       for (const key of ['title', 'instrument', 'level', 'description']) editor.elements[key].value = c[key];
       editor.elements.active.checked = c.active; $('#cancel-edit').hidden = false;
+      $('#course-panel').open = true;
       editor.scrollIntoView({ behavior: 'smooth' });
     });
     row.append(info, edit); root.append(row);
@@ -53,17 +54,21 @@ $('#seed-courses').addEventListener('click', async () => {
 });
 function renderBookings() {
   const root = $('#admin-bookings'); root.replaceChildren();
-  $('#count-new').textContent = bookings.filter(b => b.status === 'new').length;
+  const newCount = bookings.filter(b => b.status === 'new').length;
+  $('#count-new').textContent = newCount;
+  $('#nav-bookings').textContent = newCount; $('#nav-bookings').hidden = !newCount;
   $('#count-bookings').textContent = bookings.length;
-  if (!bookings.length) root.append(el('p', 'Belum ada pendaftaran.', 'muted'));
+  const filter = $('#booking-filter').value;
+  const visible = bookings.filter(b => filter === 'all' || b.status === filter);
+  if (!visible.length) root.append(el('p', 'Belum ada pendaftaran pada status ini.', 'empty-state'));
   const labels = { new: 'Baru', processing: 'Diproses', completed: 'Selesai', cancelled: 'Dibatalkan' };
-  bookings.forEach(b => {
+  visible.forEach(b => {
     const row = el('div', '', 'record'), info = el('div');
     const course = courses.find(c => c.id === b.courseId);
     info.append(el('strong', b.nama + ' · ' + (course?.title || b.courseId)),
       el('p', b.kontak + ' · ' + b.metode + (b.area ? ' · ' + b.area : '')),
       el('p', b.catatan || ''), el('p', b.createdAt?.toDate ? b.createdAt.toDate().toLocaleString('id-ID') : ''));
-    const select = el('select');
+    const control = el('label', 'Status', 'booking-status'), select = el('select');
     select.setAttribute('aria-label', 'Status ' + b.nama);
     const choices = [b.status, ...(b.status === 'new' ? ['processing', 'cancelled'] : b.status === 'processing' ? ['completed', 'cancelled'] : [])];
     choices.forEach(s => { const option = el('option', labels[s]); option.value = s; select.append(option); });
@@ -76,9 +81,10 @@ function renderBookings() {
       } catch (e) { select.value = b.status; say(errorText(e)); }
       finally { select.disabled = false; }
     });
-    row.append(info, select); root.append(row);
+    control.append(select); row.append(info, control); root.append(row);
   });
 }
+$('#booking-filter').addEventListener('change', renderBookings);
 function subscribe() {
   const { db, dbSdk: s } = services;
   unsub.push(s.onSnapshot(s.collection(db, 'courses'), snap => {
@@ -137,8 +143,8 @@ if (!configured) {
           await a.signOut(auth);
           say('Akun ini belum terdaftar sebagai admin.'); return;
         }
-        $('#login-panel').hidden = true; $('#dashboard').hidden = false;
-        say('Login admin berhasil.'); subscribe();
+        $('#login-panel').hidden = true; $('#dashboard').hidden = false; $('#logout').hidden = false;
+        say(''); subscribe();
       } catch (e) { say(errorText(e)); }
     });
   }).catch(e => say(errorText(e)));

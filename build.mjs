@@ -1,11 +1,15 @@
 import { mkdir, copyFile, readFile, writeFile, access } from 'node:fs/promises';
+import { adminPages } from './admin-nav.js';
 await mkdir('dist', { recursive: true });
-for (const file of ['index.html','admin.html','styles.css','studio.css','brand.css','student.html','student.css','student.js','curriculum.js','learning-admin.js','script.js','admin.js','backend.js','firebase-config.js']) {
+for (const file of ['index.html','admin.html','styles.css','studio.css','brand.css','admin-ui.css','admin-nav.js','student.html','student.css','student.js','curriculum.js','learning-admin.js','script.js','admin.js','backend.js','firebase-config.js']) {
   await copyFile(file, 'dist/' + file);
 }
-await mkdir('dist/admin', { recursive: true });
 const adminPage = await readFile('admin.html', 'utf8');
-await writeFile('dist/admin/index.html', adminPage.replace('<head>', '<head><base href="../">'));
+for (const { path } of Object.values(adminPages)) {
+  const directory = 'dist' + path;
+  await mkdir(directory, { recursive:true });
+  await writeFile(directory + 'index.html', adminPage);
+}
 await mkdir('dist/assets', { recursive: true });
 for (const file of ['piano-studio.png', 'guitar-studio.webp', 'fazaswara-mark.svg']) {
   await copyFile('assets/' + file, 'dist/assets/' + file);

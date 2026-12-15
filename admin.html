@@ -1,57 +1,150 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FAZASWARA</title><link rel="stylesheet" href="styles.css"><link rel="icon" type="image/svg+xml" href="assets/fazaswara-mark.svg"><link rel="stylesheet" href="brand.css?v=1"></head>
-<body><header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-symbol" aria-hidden="true"></span><span>FAZASWARA</span></a><a class="outline" href="index.html">Ke website</a></div></header>
-<main class="wrap admin-wrap">
-<section id="login-panel" class="panel"><span class="eyebrow">DASHBOARD</span><h2>Login admin</h2>
-<form id="login-form" class="admin-form"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">Masuk</button></form></section>
-<p id="admin-status" class="notice" role="status"></p>
-<div id="dashboard" hidden>
-<div class="section-head"><div><span class="eyebrow">DASHBOARD</span><h2>Kelola studio</h2></div><button id="logout" class="outline">Keluar</button></div>
-<div class="admin-grid"><article class="panel"><span>Program aktif</span><strong id="count-courses">0</strong></article><article class="panel"><span>Pendaftaran baru</span><strong id="count-new">0</strong></article><article class="panel"><span>Total pendaftaran</span><strong id="count-bookings">0</strong></article></div>
-<section class="panel admin-block"><h3>Kelola program</h3>
-<button class="outline" id="seed-courses" type="button" hidden>Siapkan program Piano &amp; Gitar</button>
-<form id="course-form" class="admin-form"><label>Nama program<input name="title" maxlength="80" required></label>
-<div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label><label>Level<input name="level" maxlength="60" value="Pemula – Lanjutan" required></label></div>
-<label>Deskripsi<textarea name="description" maxlength="600" required></textarea></label>
-<label><input type="checkbox" name="active" checked style="display:inline;width:auto"> Tampilkan di katalog</label>
-<button class="primary" type="submit">Simpan program</button> <button class="outline" id="cancel-edit" type="button" hidden>Batal edit</button></form>
-<div id="admin-courses"></div></section>
-<section class="panel admin-block"><h3>Pendaftaran masuk</h3><div id="admin-bookings"></div></section>
-<section class="panel admin-block" id="student-management">
-<h3>Kelola pembelajaran murid</h3><p>Daftarkan akun murid dan kelola materi dashboard.</p>
-<h3>Pendaftaran akun murid</h3>
-<div id="student-applications"><p>Belum ada pendaftaran baru.</p></div>
-<form id="enroll-form" class="admin-form">
-<label>Nama murid<input name="name" maxlength="80" required></label>
-<label>Email<input name="email" type="email" required></label>
-<label>Kata sandi awal<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
-<label>UID akun yang sudah ada (opsional)<input name="uid" maxlength="128" placeholder="Isi jika akun Auth sudah dibuat"></label>
-<div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
-<label>Grade<select name="grade"><option value="0">0 Discovery</option><option value="1">1 Foundation</option><option value="2">2 Development</option><option value="3">3 Intermediate</option><option value="4">4 Advanced</option><option value="5">5 Performance</option></select></label></div>
-<fieldset id="placement-rubric"><legend>Placement Assessment</legend></fieldset>
-<button class="primary">Daftarkan murid</button></form>
-<p id="learning-status" role="status" class="notice"></p>
-<hr><h3>Materi dan evaluasi</h3>
-<label>Pilih murid<select id="student-select"><option value="">Pilih murid</option></select></label>
-<form id="entry-form" class="admin-form">
-<label>Jenis<select name="type"><option value="assignment">Practice Assignment</option><option value="schedule">Lesson Schedule</option><option value="feedback">Teacher Feedback</option></select></label>
-<label>Judul<input name="title" maxlength="100" required></label>
-<label>Tanggal<input name="date" type="date" required></label>
-<label>Detail<textarea name="body" maxlength="2000" required></textarea></label>
-<button class="primary">Simpan materi</button></form>
-<form id="assessment-form" class="admin-form admin-block">
-<h3>Assessment grade</h3><fieldset id="assessment-rubric"><legend>Penilaian performa</legend></fieldset><label>Hasil<select name="result"><option value="pass">Lulus dan terbitkan sertifikat</option><option value="retry">Perlu latihan lagi</option></select></label>
-<label>Catatan ujian<textarea name="note" maxlength="2000" required></textarea></label>
-<button class="primary">Simpan hasil ujian</button></form>
-<div id="learning-entries"></div>
-<hr><h3>Song Library</h3>
-<form id="song-form" class="admin-form">
-<label>Judul lagu<input name="title" maxlength="120" required></label>
-<div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
-<label>Grade<select name="grade"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
-<label>Fokus latihan<input name="focus" maxlength="300" required></label>
-<label>Tautan materi HTTPS (opsional)<input name="url" type="url" placeholder="https://"></label>
-<button class="primary">Tambah lagu</button></form>
-<div id="admin-song-list"></div>
-</section>
-</div></main><script type="module" src="admin.js"></script><script type="module" src="learning-admin.js?v=40"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>FAZASWARA</title>
+  <link rel="icon" type="image/svg+xml" href="assets/fazaswara-mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="brand.css?v=1">
+  <link rel="stylesheet" href="admin-ui.css?v=1">
+</head>
+<body class="admin-site">
+<header class="admin-header">
+  <div class="admin-header-inner">
+    <a class="brand" href="index.html"><span class="brand-symbol" aria-hidden="true"></span><span>FAZASWARA</span></a>
+    <div class="admin-header-actions"><a class="outline" href="index.html">Lihat website</a><button id="logout" class="outline" type="button" hidden>Keluar</button></div>
+  </div>
+</header>
+<main class="admin-shell">
+  <section id="login-panel" class="panel admin-login">
+    <span class="eyebrow">AREA ADMIN</span><h1>Login admin</h1>
+    <p>Masuk untuk mengelola pendaftaran dan pembelajaran murid.</p>
+    <form id="login-form" class="admin-form">
+      <label>Email<input type="email" name="email" autocomplete="username" required></label>
+      <label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="primary">Masuk</button>
+    </form>
+  </section>
+  <p id="admin-status" class="notice" role="status"></p>
+  <div id="dashboard" hidden>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="sidebar-label">MENU ADMIN</div>
+        <nav aria-label="Navigasi admin" id="admin-nav">
+          <a href="/admin/" data-admin-route="overview">Ringkasan</a>
+          <a href="/admin/persetujuan-murid/" data-admin-route="approvals">Persetujuan akun <span id="nav-pending" class="nav-count" hidden>0</span></a>
+          <a href="/admin/pendaftaran-les/" data-admin-route="bookings">Pendaftaran les <span id="nav-bookings" class="nav-count" hidden>0</span></a>
+          <a href="/admin/program/" data-admin-route="courses">Program les</a>
+          <a href="/admin/murid/" data-admin-route="students">Data murid</a>
+          <a href="/admin/pembelajaran/" data-admin-route="learning">Pembelajaran &amp; ujian</a>
+          <a href="/admin/lagu/" data-admin-route="songs">Perpustakaan lagu</a>
+        </nav>
+      </aside>
+      <div class="admin-content">
+        <div class="admin-page-heading"><span class="eyebrow">DASHBOARD ADMIN</span><h1 id="admin-page-title">Ringkasan</h1><p id="admin-page-description">Pantau kegiatan studio dari sini.</p></div>
+        <p id="learning-status" role="status" class="notice"></p>
+        <section data-admin-page="overview">
+          <div class="admin-stats">
+            <a class="stat-card" href="/admin/persetujuan-murid/" data-admin-route="approvals"><span>Akun menunggu</span><strong id="count-pending">0</strong><small>Lihat permohonan</small></a>
+            <a class="stat-card" href="/admin/pendaftaran-les/" data-admin-route="bookings"><span>Les baru</span><strong id="count-new">0</strong><small>Lihat pendaftaran</small></a>
+            <a class="stat-card" href="/admin/program/" data-admin-route="courses"><span>Program aktif</span><strong id="count-courses">0</strong><small>Kelola program</small></a>
+            <a class="stat-card" href="/admin/murid/" data-admin-route="students"><span>Murid terdaftar</span><strong id="count-students">0</strong><small>Lihat data murid</small></a>
+          </div>
+          <div class="admin-card"><h2>Akses cepat</h2><p>Pilih menu untuk mulai mengelola studio.</p>
+            <div class="quick-links">
+              <a href="/admin/persetujuan-murid/" data-admin-route="approvals"><strong>Persetujuan akun</strong><span>Periksa permohonan dan tentukan grade awal.</span></a>
+              <a href="/admin/pendaftaran-les/" data-admin-route="bookings"><strong>Pendaftaran les</strong><span>Kelola permintaan kelas dan statusnya.</span></a>
+              <a href="/admin/pembelajaran/" data-admin-route="learning"><strong>Pembelajaran &amp; ujian</strong><span>Atur tugas, jadwal, feedback, dan nilai.</span></a>
+            </div>
+          </div>
+        </section>
+        <section data-admin-page="approvals" class="admin-card" hidden>
+          <h2>Permohonan akun murid</h2>
+          <p>Periksa data calon murid, lalu proses untuk menentukan grade awal atau tolak permohonan.</p>
+          <div id="student-applications" class="admin-list"><p>Memuat permohonan...</p></div>
+          <div id="approval-form-slot"></div>
+        </section>
+        <section data-admin-page="bookings" class="admin-card" hidden>
+          <div class="card-heading"><div><h2>Daftar les</h2><p>Perbarui status setelah menghubungi calon murid.</p></div>
+            <label class="filter-label">Status<select id="booking-filter"><option value="all">Semua</option><option value="new">Baru</option><option value="processing">Diproses</option><option value="completed">Selesai</option><option value="cancelled">Dibatalkan</option></select></label>
+          </div>
+          <p class="list-summary">Total pendaftaran <strong id="count-bookings">0</strong></p>
+          <div id="admin-bookings" class="admin-list"></div>
+        </section>
+        <section data-admin-page="courses" class="admin-card" hidden>
+          <h2>Program les</h2><p>Atur program yang tampil di katalog website.</p>
+          <button class="outline" id="seed-courses" type="button" hidden>Siapkan program Piano &amp; Gitar</button>
+          <div id="admin-courses" class="admin-list"></div>
+          <details id="course-panel" class="form-panel"><summary>Tambah atau edit program</summary>
+            <form id="course-form" class="admin-form">
+              <label>Nama program<input name="title" maxlength="80" required></label>
+              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label><label>Level<input name="level" maxlength="60" value="Pemula - Lanjutan" required></label></div>
+              <label>Deskripsi<textarea name="description" maxlength="600" required></textarea></label>
+              <label class="check-label"><input type="checkbox" name="active" checked> Tampilkan di katalog</label>
+              <button class="primary" type="submit">Simpan program</button> <button class="outline" id="cancel-edit" type="button" hidden>Batal edit</button>
+            </form>
+          </details>
+        </section>
+        <section data-admin-page="students" hidden>
+          <div class="admin-card"><h2>Daftar murid</h2><p>Murid yang sudah disetujui beserta program dan grade mereka.</p><div id="student-list" class="admin-list"></div></div>
+          <div id="student-form-slot"><details id="enroll-panel" class="admin-card form-panel"><summary>Tambah atau setujui murid</summary>
+            <p id="enroll-context">Gunakan formulir ini untuk mendaftarkan murid secara manual.</p>
+            <form id="enroll-form" class="admin-form">
+              <label>Nama murid<input name="name" maxlength="80" required></label>
+              <label>Email<input name="email" type="email" required></label>
+              <label id="enroll-password-label">Kata sandi awal<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
+              <label>UID akun yang sudah ada (opsional)<input name="uid" maxlength="128" placeholder="Isi jika akun Auth sudah dibuat"></label>
+              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
+              <label>Grade awal<select name="grade"><option value="0">0 Discovery</option><option value="1">1 Foundation</option><option value="2">2 Development</option><option value="3">3 Intermediate</option><option value="4">4 Advanced</option><option value="5">5 Performance</option></select></label></div>
+              <fieldset id="placement-rubric"><legend>Penilaian awal</legend></fieldset>
+              <button class="primary">Daftarkan murid</button>
+            </form>
+          </details></div>
+        </section>
+        <section data-admin-page="learning" hidden>
+          <div class="admin-card"><h2>Pilih murid</h2><p>Pilih murid sebelum menambahkan materi atau hasil ujian.</p>
+            <label>Pilih murid<select id="student-select"><option value="">Pilih murid</option></select></label>
+            <div id="learning-entries" class="admin-list"></div>
+          </div>
+          <div class="admin-card"><h2>Tugas, jadwal &amp; feedback</h2>
+            <form id="entry-form" class="admin-form">
+              <label>Jenis<select name="type"><option value="assignment">Tugas latihan</option><option value="schedule">Jadwal les</option><option value="feedback">Catatan pengajar</option></select></label>
+              <label>Judul<input name="title" maxlength="100" required></label>
+              <label>Tanggal<input name="date" type="date" required></label>
+              <label>Detail<textarea name="body" maxlength="2000" required></textarea></label>
+              <button class="primary">Simpan materi</button>
+            </form>
+          </div>
+          <div class="admin-card"><h2>Ujian kenaikan grade</h2>
+            <form id="assessment-form" class="admin-form">
+              <fieldset id="assessment-rubric"><legend>Penilaian performa</legend></fieldset>
+              <label>Hasil<select name="result"><option value="pass">Lulus dan terbitkan sertifikat</option><option value="retry">Perlu latihan lagi</option></select></label>
+              <label>Catatan ujian<textarea name="note" maxlength="2000" required></textarea></label>
+              <button class="primary">Simpan hasil ujian</button>
+            </form>
+          </div>
+        </section>
+        <section data-admin-page="songs" class="admin-card" hidden>
+          <h2>Perpustakaan lagu</h2><p>Tambahkan referensi lagu sesuai instrumen dan grade.</p>
+          <div id="admin-song-list" class="admin-list"></div>
+          <details class="form-panel"><summary>Tambah lagu</summary>
+            <form id="song-form" class="admin-form">
+              <label>Judul lagu<input name="title" maxlength="120" required></label>
+              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
+              <label>Grade<select name="grade"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+              <label>Fokus latihan<input name="focus" maxlength="300" required></label>
+              <label>Tautan materi HTTPS (opsional)<input name="url" type="url" placeholder="https://"></label>
+              <button class="primary">Tambah lagu</button>
+            </form>
+          </details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<script type="module" src="admin.js?v=51"></script>
+<script type="module" src="learning-admin.js?v=51"></script>
+</body>
+</html>

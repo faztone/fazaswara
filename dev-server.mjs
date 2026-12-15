@@ -1,12 +1,15 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
+import { adminPages } from './admin-nav.js';
 const root = process.cwd();
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.webp':'image/webp' };
+const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp' };
 createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const target = resolve(root, '.' + (path === '/' ? '/index.html' : path === '/admin' ? '/admin.html' : path));
+    const normalized = path.replace(/\/+$/, '') + '/';
+    const adminRoute = Object.values(adminPages).some(page => page.path === normalized);
+    const target = resolve(root, '.' + (path === '/' ? '/index.html' : adminRoute ? '/admin.html' : normalized === '/student/' ? '/student.html' : path));
     if (!target.startsWith(root + sep) || !types[extname(target)]) { res.writeHead(403).end(); return; }
     const content = await readFile(target);
     res.writeHead(200, { 'Content-Type': types[extname(target)] }); res.end(content);

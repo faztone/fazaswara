@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
+import { adminPages } from './admin-nav.js';
 import { curriculum, challengeIds, criteria, gradeNames } from './curriculum.js';
 assert.equal(gradeNames.length, 6);
 assert.equal(challengeIds.length, 40);
@@ -19,4 +20,11 @@ for (const instrument of ['Piano','Gitar']) {
 }
 for (const path of ['dist/index.html','dist/admin/index.html','dist/student/index.html',
   'dist/student.js','dist/learning-admin.js','dist/studio.css']) await access(path);
+const adminTemplate = await readFile('admin.html','utf8');
+for (const [key, page] of Object.entries(adminPages)) {
+  assert.ok(adminTemplate.includes('data-admin-page="' + key + '"'));
+  assert.ok(adminTemplate.includes('href="' + page.path + '" data-admin-route="' + key + '"'));
+  assert.equal(await readFile('dist' + page.path + 'index.html','utf8'), adminTemplate);
+}
+for (const file of ['dist/admin-ui.css','dist/admin-nav.js']) await access(file);
 console.log('Curriculum and build checks passed.');

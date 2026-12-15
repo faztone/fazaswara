@@ -1,6 +1,7 @@
 import { connect, errorText } from './backend.js';
 import { criteria } from './curriculum.js';
 import { firebaseConfig } from './firebase-config.js';
+import { showAdminPage } from './admin-nav.js';
 const $ = s => document.querySelector(s);
 let svc, students = [], unsub, entriesUnsub, songUnsub, applicationsUnsub, generation = 0;
 const say = msg => { $('#learning-status').textContent = msg; };
@@ -27,6 +28,22 @@ function renderStudents() {
   select.replaceChildren(option('','Pilih murid'), ...students.map(p => option(p.id,p.name + ' · ' + p.instrument + ' · Grade ' + p.grade)));
   if (students.some(p => p.id === previous)) select.value = previous;
   if (select.value !== previous) watchEntries();
+  $('#count-students').textContent = students.length;
+  const root = $('#student-list'); root.replaceChildren();
+  if (!students.length) root.append(node('p','Belum ada murid terdaftar.','empty-state'));
+  students.forEach(p => {
+    const row = node('div','','record'), info = node('div');
+    info.append(node('strong',p.name), node('p',p.instrument + ' · Grade ' + p.grade));
+    const button = node('button','Kelola pembelajaran','outline'); button.type = 'button';
+    button.onclick = () => { select.value = p.id; watchEntries(); showAdminPage('learning'); };
+    row.append(info,button); root.append(row);
+  });
+}
+function node(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
 }
 function watchEntries() {
   if (entriesUnsub) entriesUnsub();
@@ -58,22 +75,47 @@ $('#song-form').onsubmit = async e => {
   } catch(e) { say(errorText(e)); } finally { button.disabled = false; }
 };
 const enroll = $('#enroll-form');
-enroll.elements.uid.oninput = () => { enroll.elements.password.required = !enroll.elements.uid.value.trim(); };
+let activeApproval = null;
+function syncPassword() {
+  const existing = Boolean(enroll.elements.uid.value.trim());
+  enroll.elements.password.required = !existing;
+  $('#enroll-password-label').hidden = existing;
+  if (existing) enroll.elements.password.value = '';
+}
+function resetEnrollment() {
+  activeApproval = null;
+  enroll.reset(); enroll.elements.uid.readOnly = false; enroll.elements.email.readOnly = false;
+  $('#enroll-context').textContent = 'Gunakan formulir ini untuk mendaftarkan murid secara manual.';
+  enroll.querySelector('button').textContent = 'Daftarkan murid';
+  const panel = $('#enroll-panel'); panel.querySelector('summary').textContent = 'Tambah atau setujui murid';
+  panel.open = false; $('#student-form-slot').append(panel); syncPassword();
+}
+enroll.elements.uid.oninput = syncPassword;
+document.addEventListener('admin:page', e => {
+  if (activeApproval && e.detail !== 'approvals') resetEnrollment();
+});
 function renderApplications(snapshot) {
   const root = $('#student-applications'); root.replaceChildren();
+  const count = snapshot.size;
+  $('#count-pending').textContent = count; $('#nav-pending').textContent = count; $('#nav-pending').hidden = !count;
   if (snapshot.empty) {
-    const p = document.createElement('p'); p.textContent = 'Belum ada pendaftaran baru.'; root.append(p);
+    root.append(node('p','Tidak ada permohonan akun yang menunggu.','empty-state'));
   }
   snapshot.docs.forEach(doc => {
-    const app = doc.data(), row = document.createElement('div'), info = document.createElement('span');
-    row.className = 'record'; info.textContent = app.name + ' · ' + app.email + ' · ' + app.instrument;
+    const app = doc.data(), row = node('div','','record'), info = node('div');
+    info.append(node('strong',app.name), node('p',app.email), node('p',app.instrument + ' · Menunggu persetujuan'));
     const actions = document.createElement('div'); actions.className = 'record-actions';
-    const review = document.createElement('button'); review.type = 'button'; review.className = 'primary'; review.textContent = 'Proses & tentukan grade';
+    const review = document.createElement('button'); review.type = 'button'; review.className = 'primary'; review.textContent = 'Tinjau & tentukan grade';
     review.onclick = () => {
-      enroll.reset();
+      resetEnrollment(); activeApproval = doc.id;
       for (const key of ['name','email','instrument']) enroll.elements[key].value = app[key];
-      enroll.elements.uid.value = doc.id; enroll.elements.password.required = false;
-      enroll.scrollIntoView({behavior:'smooth'}); say('Isi penilaian awal dan pilih grade untuk menyetujui pendaftaran.');
+      enroll.elements.uid.value = doc.id; enroll.elements.uid.readOnly = true; enroll.elements.email.readOnly = true;
+      syncPassword();
+      const panel = $('#enroll-panel'); $('#approval-form-slot').append(panel);
+      panel.querySelector('summary').textContent = 'Persetujuan untuk ' + app.name;
+      $('#enroll-context').textContent = 'Tentukan grade dan isi penilaian awal untuk menyetujui akun ini.';
+      enroll.querySelector('button').textContent = 'Setujui akun murid';
+      panel.open = true; panel.scrollIntoView({behavior:'smooth', block:'start'}); enroll.elements.grade.focus({preventScroll:true});
     };
     const reject = document.createElement('button'); reject.type = 'button'; reject.className = 'outline'; reject.textContent = 'Tolak';
     reject.onclick = async () => {
@@ -113,8 +155,9 @@ enroll.onsubmit = async e => {
       });
       if (application.exists()) tx.update(applicationRef,{status:'approved'});
     });
-    enroll.reset(); enroll.elements.password.required = true;
-    say('Akun murid terdaftar.');
+    const approved = Boolean(activeApproval);
+    resetEnrollment();
+    say(approved ? 'Akun murid disetujui.' : 'Akun murid terdaftar.');
   } catch(e) {
     say(errorText(e) + (created ? ' Akun Auth sudah dibuat. Simpan UID ini untuk melanjutkan pendaftaran: ' + uid : ''));
   } finally {
@@ -173,6 +216,8 @@ connect().then(services => {
     if (entriesUnsub) entriesUnsub();
     if (songUnsub) songUnsub();
     if (applicationsUnsub) applicationsUnsub();
+    resetEnrollment(); say('');
+    $('#count-pending').textContent = '0'; $('#nav-pending').hidden = true;
     $('#student-applications').replaceChildren();
     $('#admin-song-list').replaceChildren();
     students = []; renderStudents(); $('#learning-entries').replaceChildren();
