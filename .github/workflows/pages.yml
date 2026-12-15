@@ -1,19 +1,75 @@
-name: Build website
+name: Firebase CI/CD
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: firebase-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm run build
+      - run: node test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firebase-site
+          path: dist
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      vars.FIREBASE_WIF_PROVIDER != '' && vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: firebase-site
+          path: dist
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          workload_identity_provider: ${{ vars.FIREBASE_WIF_PROVIDER }}
+          service_account: ${{ vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: Publish Firebase rules and Hosting
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          node publish-rules.mjs
+          node publish-hosting.mjs
+
+  configuration-notice:
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (vars.FIREBASE_WIF_PROVIDER == '' || vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT == '')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::warning::Firebase deploy is not configured. Set the two repository variables after provisioning the authorized deploy identity."
