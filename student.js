@@ -105,7 +105,16 @@ function render() {
     });
   }
 }
-let authMode = 'login', registering = false;
+let authMode = 'login', registering = false, signedOutMode = 'login';
+let registrationUser = null;
+function updateRegistrationEmail() {
+  const form = $('#student-register-form');
+  const sameAccount = Boolean(registrationUser &&
+    form.elements.email.value.trim().toLowerCase() === (registrationUser.email || '').toLowerCase());
+  $('#register-password').hidden = sameAccount;
+  form.elements.password.required = !sameAccount;
+  if (sameAccount) form.elements.password.value = '';
+}
 function authView(mode, user = null) {
   authMode = mode;
   $('#student-login').hidden = false;
@@ -117,22 +126,25 @@ function authView(mode, user = null) {
   $('#auth-description').textContent = user ? 'Lengkapi data pendaftaran murid.' :
     mode === 'login' ? 'Masuk untuk melihat pembelajaranmu.' : 'Daftar untuk mengajukan kelas. Admin akan menentukan grade awalmu.';
   document.querySelectorAll('[data-auth]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.auth === mode)));
-  const form = $('#student-register-form'), password = form.elements.password;
-  $('#register-password').hidden = Boolean(user);
-  password.required = !user;
-  form.elements.email.readOnly = Boolean(user);
-  if (user) form.elements.email.value = user.email || '';
+  const form = $('#student-register-form');
+  registrationUser = mode === 'register' ? user : null;
+  const switchButton = $('#switch-student-account');
+  if (switchButton) switchButton.hidden = !user;
+  if (registrationUser) form.elements.email.value = user.email || '';
+  updateRegistrationEmail();
 }
+$('#student-register-form').elements.email.addEventListener('input', updateRegistrationEmail);
 document.querySelectorAll('[data-auth]').forEach(b => {
   b.onclick = () => { status(''); authView(b.dataset.auth); };
 });
 function clear() {
   subscriptions.forEach(fn => fn()); subscriptions = []; profile = null; entries = []; library = [];
-  $('#student-dashboard').hidden = true; authView('login');
+  $('#student-dashboard').hidden = true; authView(signedOutMode);
 }
 function watchUser(user) {
   const current = ++generation; clear(); status('');
   if (!user) return;
+  signedOutMode = 'login';
   const { db, dbSdk:s } = services;
   let profileLoaded = false, applicationLoaded = false, application = null, listening = false;
   function showApplication() {
@@ -184,6 +196,10 @@ $('#student-register-form').onsubmit = async e => {
   try {
     const { auth, authSdk:a, db, dbSdk:s } = services;
     let user = auth.currentUser;
+    if (user && (user.email || '').toLowerCase() !== email.toLowerCase()) {
+      await a.signOut(auth);
+      user = null;
+    }
     if (!user) user = (await a.createUserWithEmailAndPassword(auth,email,f.password.value)).user;
     await s.setDoc(s.doc(db,'studentApplications',user.uid), {
       name, email:user.email, instrument, status:'pending', createdAt:s.serverTimestamp()
@@ -193,6 +209,10 @@ $('#student-register-form').onsubmit = async e => {
   finally {
     registering = false; b.disabled = false;
     watchUser(services.auth.currentUser);
+    if (failure && !services.auth.currentUser) {
+      signedOutMode = 'register';
+      authView('register');
+    }
     if (failure) status(errorText(failure));
   }
 };
@@ -201,6 +221,17 @@ async function signOut() {
 }
 $('#student-logout').onclick = signOut;
 $('#application-logout').onclick = signOut;
+$('#switch-student-account')?.addEventListener('click', async e => {
+  const button = e.currentTarget;
+  button.disabled = true;
+  try {
+    signedOutMode = 'register';
+    await services.authSdk.signOut(services.auth);
+    $('#student-register-form').reset();
+    watchUser(null);
+  } catch (e) { signedOutMode = 'login'; status(errorText(e)); }
+  finally { button.disabled = false; }
+});
 connect().then(svc => {
   services = svc;
   svc.authSdk.onAuthStateChanged(svc.auth, user => { if (!registering) watchUser(user); });
