@@ -22,6 +22,10 @@ export function errorText(error) {
     'permission-denied': 'Akses ditolak. Periksa izin admin dan Firestore Rules.',
     'firestore/permission-denied': 'Akses ditolak. Periksa Firestore Rules.',
     'auth/invalid-credential': 'Email atau kata sandi salah.',
+    'auth/email-already-in-use': 'Email sudah terdaftar. Silakan sign in.',
+    'auth/weak-password': 'Gunakan kata sandi minimal 6 karakter.',
+    'auth/invalid-email': 'Alamat email tidak valid.',
+    'auth/network-request-failed': 'Koneksi gagal. Periksa internet dan coba lagi.',
     'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.',
     'auth/operation-not-allowed': 'Aktifkan Email/Password di Firebase Authentication.'
   };
