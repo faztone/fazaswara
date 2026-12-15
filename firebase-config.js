@@ -1,10 +1,12 @@
-// Konfigurasi Web App dari Firebase Console > Project settings > Your apps.
-// Isi apiKey dan appId dari project FAZASWARA. Jangan pakai konfigurasi Fazz Gaming Store.
+// Firebase Web App FAZASWARA
 export const firebaseConfig = {
-  apiKey: '',
+  apiKey: 'AIzaSyChL4IGZBAynL1k5GK46sbGVgK4hIDF4Ow',
   authDomain: 'fazaswara-a1a61.firebaseapp.com',
   projectId: 'fazaswara-a1a61',
-  appId: ''
+  storageBucket: 'fazaswara-a1a61.firebasestorage.app',
+  messagingSenderId: '177028657364',
+  appId: '1:177028657364:web:c6989f317fd95ebb250b41',
+  measurementId: 'G-ZVZL4XL2ZN'
 };
 
 // Opsional, untuk ulasan. Gunakan publishable/anon key saja.
