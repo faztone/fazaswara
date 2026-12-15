@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Dashboard — FAZASWARA</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="student.css"></head>
+<body class="student-site">
+<header class="student-header"><a class="brand" href="index.html"><span class="mark">♫</span><span>FAZASWARA<small>STUDENT SPACE</small></span></a><a class="outline" href="index.html">Website utama</a></header>
+<main class="student-wrap">
+<section id="student-login" class="panel login-card">
+<span class="eyebrow">STUDENT SPACE</span><h1>Login murid</h1>
+<p>Masuk dengan akun yang diberikan pengajar untuk melihat pembelajaranmu.</p>
+<form id="student-login-form"><label>Email<input type="email" name="email" autocomplete="username" required></label>
+<label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="primary">Masuk</button></form>
+</section>
+<p id="student-status" class="notice" role="status" hidden></p>
+<div id="student-dashboard" hidden>
+<div class="student-welcome"><div><span class="eyebrow">STUDENT DASHBOARD</span><h1 id="welcome-name"></h1><p id="welcome-program"></p></div><button id="student-logout" class="outline">Keluar</button></div>
+<div class="student-layout"><nav id="student-nav" aria-label="Menu murid"></nav><section id="student-content" class="student-content" aria-live="polite"></section></div>
+</div>
+</main><script type="module" src="student.js"></script>
+</body></html>
