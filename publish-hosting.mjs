@@ -36,7 +36,10 @@ for (const required of ['/index.html','/admin/index.html','/student/index.html']
 }
 const site = 'sites/' + project;
 const version = await api(base + site + '/versions','POST', {
-  config:{rewrites:[{glob:'/admin',path:'/admin.html'},{glob:'/student',path:'/student.html'}]}
+  config:{
+    headers:[{glob:'**',headers:{'Cache-Control':'no-cache, max-age=0, must-revalidate'}}],
+    rewrites:[{glob:'/admin',path:'/admin.html'},{glob:'/student',path:'/student.html'}]
+  }
 });
 const populated = await api(base + version.name + ':populateFiles','POST',{files});
 for (const hash of populated.uploadRequiredHashes || []) {
