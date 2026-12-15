@@ -2,7 +2,7 @@ import { connect, errorText } from './backend.js';
 import { criteria } from './curriculum.js';
 import { firebaseConfig } from './firebase-config.js';
 const $ = s => document.querySelector(s);
-let svc, students = [], unsub, entriesUnsub, songUnsub, generation = 0;
+let svc, students = [], unsub, entriesUnsub, songUnsub, applicationsUnsub, generation = 0;
 const say = msg => { $('#learning-status').textContent = msg; };
 for (const id of ['placement-rubric','assessment-rubric']) {
   const root = $('#' + id);
@@ -59,6 +59,31 @@ $('#song-form').onsubmit = async e => {
 };
 const enroll = $('#enroll-form');
 enroll.elements.uid.oninput = () => { enroll.elements.password.required = !enroll.elements.uid.value.trim(); };
+function renderApplications(snapshot) {
+  const root = $('#student-applications'); root.replaceChildren();
+  if (snapshot.empty) {
+    const p = document.createElement('p'); p.textContent = 'Belum ada pendaftaran baru.'; root.append(p);
+  }
+  snapshot.docs.forEach(doc => {
+    const app = doc.data(), row = document.createElement('div'), info = document.createElement('span');
+    row.className = 'record'; info.textContent = app.name + ' · ' + app.email + ' · ' + app.instrument;
+    const actions = document.createElement('div'); actions.className = 'record-actions';
+    const review = document.createElement('button'); review.type = 'button'; review.className = 'primary'; review.textContent = 'Proses & tentukan grade';
+    review.onclick = () => {
+      enroll.reset();
+      for (const key of ['name','email','instrument']) enroll.elements[key].value = app[key];
+      enroll.elements.uid.value = doc.id; enroll.elements.password.required = false;
+      enroll.scrollIntoView({behavior:'smooth'}); say('Isi penilaian awal dan pilih grade untuk menyetujui pendaftaran.');
+    };
+    const reject = document.createElement('button'); reject.type = 'button'; reject.className = 'outline'; reject.textContent = 'Tolak';
+    reject.onclick = async () => {
+      if (!confirm('Tolak pendaftaran ini?')) return;
+      try { await svc.dbSdk.updateDoc(doc.ref,{status:'rejected'}); say('Pendaftaran ditolak.'); }
+      catch (e) { say(errorText(e)); }
+    };
+    actions.append(review,reject); row.append(info,actions); root.append(row);
+  });
+}
 enroll.onsubmit = async e => {
   e.preventDefault(); if (!svc) return;
   const button = enroll.querySelector('button'); button.disabled = true;
@@ -77,12 +102,16 @@ enroll.onsubmit = async e => {
     const ref = s.doc(db,'students',uid);
     await s.runTransaction(db, async tx => {
       if ((await tx.get(ref)).exists()) throw new Error('Murid dengan UID ini sudah terdaftar.');
+      const applicationRef = s.doc(db,'studentApplications',uid);
+      const application = await tx.get(applicationRef);
+      if (application.exists() && application.data().status !== 'pending') throw new Error('Pendaftaran ini sudah diproses.');
       tx.set(ref, { name, email, instrument:enroll.elements.instrument.value,
         grade:Number(enroll.elements.grade.value), completed:[] });
       tx.set(s.doc(s.collection(db,'students',uid,'entries'),'placement'), {
         type:'assessment', title:'Placement Assessment', date:new Date().toLocaleDateString('sv-SE'),
         body:'Grade ' + enroll.elements.grade.value + ' · ' + rubric(enroll)
       });
+      if (application.exists()) tx.update(applicationRef,{status:'approved'});
     });
     enroll.reset(); enroll.elements.password.required = true;
     say('Akun murid terdaftar.');
@@ -143,6 +172,8 @@ connect().then(services => {
     if (unsub) unsub();
     if (entriesUnsub) entriesUnsub();
     if (songUnsub) songUnsub();
+    if (applicationsUnsub) applicationsUnsub();
+    $('#student-applications').replaceChildren();
     $('#admin-song-list').replaceChildren();
     students = []; renderStudents(); $('#learning-entries').replaceChildren();
     if (!user) return;
@@ -153,6 +184,8 @@ connect().then(services => {
         students = snap.docs.map(d => ({...d.data(),id:d.id})).sort((a,b) => a.name.localeCompare(b.name));
         renderStudents();
       }, e => say(errorText(e)));
+      applicationsUnsub = s.onSnapshot(s.query(s.collection(db,'studentApplications'),s.where('status','==','pending')),
+        renderApplications, e => say(errorText(e)));
       songUnsub = s.onSnapshot(s.collection(db,'songLibrary'), snap => {
         const root = $('#admin-song-list'); root.replaceChildren();
         snap.docs.forEach(doc => {
