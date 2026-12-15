@@ -97,7 +97,7 @@ form.addEventListener('submit', async event => {
       submit.hidden = true;
     } else {
       status.textContent = 'Mode pratinjau. Pesan belum dikirim ke database.';
-      $('#message').value = ['Pendaftaran Faza Music Studio', 'Nama: ' + booking.nama, 'WhatsApp: ' + booking.kontak,
+      $('#message').value = ['Pendaftaran FAZASWARA', 'Nama: ' + booking.nama, 'WhatsApp: ' + booking.kontak,
         'Program: ' + course.title, 'Metode: ' + booking.metode, 'Area: ' + booking.area, 'Catatan: ' + booking.catatan].join('\n');
       $('#message').hidden = false; $('#copy').hidden = false;
     }

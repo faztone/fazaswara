@@ -1,15 +1,25 @@
-import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, copyFile, readFile, writeFile, access } from 'node:fs/promises';
 await mkdir('dist', { recursive: true });
-for (const file of ['index.html','admin.html','styles.css','studio.css','student.html','student.css','student.js','curriculum.js','learning-admin.js','script.js','admin.js','backend.js','firebase-config.js']) {
+for (const file of ['index.html','admin.html','styles.css','studio.css','brand.css','student.html','student.css','student.js','curriculum.js','learning-admin.js','script.js','admin.js','backend.js','firebase-config.js']) {
   await copyFile(file, 'dist/' + file);
 }
 await mkdir('dist/admin', { recursive: true });
 const adminPage = await readFile('admin.html', 'utf8');
 await writeFile('dist/admin/index.html', adminPage.replace('<head>', '<head><base href="../">'));
 await mkdir('dist/assets', { recursive: true });
-for (const file of ['piano-studio.png', 'guitar-studio.webp']) {
+for (const file of ['piano-studio.png', 'guitar-studio.webp', 'fazaswara-mark.svg']) {
   await copyFile('assets/' + file, 'dist/assets/' + file);
 }
+let photoSection = '';
+try {
+  await access('assets/faza-piano.webp');
+  await copyFile('assets/faza-piano.webp', 'dist/assets/faza-piano.webp');
+  photoSection = '<section class="section teacher-photo"><img src="assets/faza-piano.webp" alt="Faza bermain piano" loading="lazy"><div><span class="eyebrow">PENGAJAR</span><h2>Kenalan dengan Faza</h2><p>Belajar piano bersama FAZASWARA.</p></div></section>';
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+const indexPage = await readFile('index.html','utf8');
+await writeFile('dist/index.html', indexPage.replace('<!-- TEACHER_PHOTO -->', photoSection));
 await mkdir('dist/student', { recursive: true });
 const studentPage = await readFile('student.html', 'utf8');
 await writeFile('dist/student/index.html', studentPage.replace('<head>', '<head><base href="../">'));

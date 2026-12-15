@@ -1,0 +1,20 @@
+.brand .brand-symbol {
+  display:block;
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  background:url('assets/fazaswara-mark.svg') center / contain no-repeat;
+}
+.brand {color:#142c45;font-weight:800;letter-spacing:-.04em}
+.teacher-photo {
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(20px,4vw,56px);
+}
+.teacher-photo img {display:block;width:100%;height:auto;border-radius:20px}
+.teacher-photo h2 {margin-top:8px}
+@media(max-width:760px) {
+  .brand .brand-symbol {width:36px;height:36px;flex-basis:36px}
+  .teacher-photo {grid-template-columns:1fr;gap:16px}
+}
