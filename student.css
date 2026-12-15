@@ -1,0 +1,37 @@
+.student-site {--bg:#f7f3ed;--ink:#292e39;--muted:#60636d;--blue:#d92e37;--line:#e4ded6;--soft:#fde8e7;background:var(--bg)}
+.student-header {display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border-bottom:1px solid var(--line);padding:14px max(20px,calc((100% - 1180px)/2))}
+.student-header .mark,.student-site .primary {background:var(--blue)}
+.student-wrap {width:min(1180px,calc(100% - 32px));margin:36px auto}
+.login-card {max-width:470px;margin:55px auto;padding:28px}
+.student-site h1 {font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;line-height:1.1;margin:8px 0 12px}
+.student-site p {color:var(--muted)}
+.student-welcome {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.student-layout {display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+#student-nav {display:grid;gap:4px;background:white;border:1px solid var(--line);padding:10px;border-radius:16px}
+#student-nav button {border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:9px;color:var(--ink);font-weight:600}
+#student-nav button[aria-current=page] {background:var(--soft);color:#aa2029}
+.student-content {min-width:0;background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px)}
+.student-content h2 {font-size:clamp(25px,3vw,36px)}
+.student-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.student-stat,.student-entry {border:1px solid var(--line);border-radius:12px;padding:14px;background:#fffdf9}
+.student-stat strong {display:block;font-size:24px;color:var(--blue)}
+.student-entry {margin:10px 0}
+.student-entry h3 {font-size:18px}
+.challenge-row {display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.challenge-row input {width:20px;height:20px;margin:0;accent-color:var(--blue)}
+.student-progress {height:12px;background:var(--soft);border-radius:20px;overflow:hidden;margin:10px 0}
+.student-progress span {display:block;height:100%;background:var(--blue);border-radius:20px}
+@media(max-width:760px) {
+  .student-layout {grid-template-columns:1fr}
+  #student-nav {display:flex;overflow-x:auto;gap:5px}
+  #student-nav button {white-space:nowrap;font-size:13px}
+  .student-stats {grid-template-columns:1fr}
+  .student-header .outline {font-size:12px;padding:8px 10px}
+}
+@media print {
+  body:has(.print-certificate) * {visibility:hidden}
+  body:has(.print-certificate) .print-certificate,
+  body:has(.print-certificate) .print-certificate * {visibility:visible}
+  .print-certificate {position:absolute;top:0;left:0;width:100%;padding:40px;border:3px solid #d92e37}
+  .print-certificate button {display:none}
+}
