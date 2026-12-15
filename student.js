@@ -3,7 +3,7 @@ import { curriculum, songs, challengeIds, gradeNames } from './curriculum.js';
 const $ = s => document.querySelector(s);
 const menus = ['My Learning','My Grade','Skill Challenges','Progress Tracker','Song Library','Practice Assignment','Lesson Schedule','Teacher Feedback','Assessment','Certificate'];
 const types = { 'Practice Assignment':'assignment', 'Lesson Schedule':'schedule', 'Teacher Feedback':'feedback', Assessment:'assessment', Certificate:'certificate' };
-let services, profile, entries = [], active = menus[0], subscriptions = [], generation = 0;
+let services, profile, entries = [], library = [], active = menus[0], subscriptions = [], generation = 0;
 function el(tag, text, cls) {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -68,9 +68,16 @@ function render() {
     fill.style.width = percent + '%'; bar.append(fill); root.append(bar);
   } else if (active === 'Song Library') {
     root.append(el('p','Referensi lagu untuk latihan ' + profile.instrument + '. Gunakan aransemen sesuai arahan pengajar.'));
-    (songs[profile.instrument] || []).filter(s => s[1] <= grade).forEach(([title,g,focus]) => {
+    const items = (songs[profile.instrument] || []).map(([title,grade,focus]) => ({title,grade,focus}))
+      .concat(library.filter(s => s.instrument === profile.instrument));
+    items.filter(s => s.grade <= grade).forEach(({title,grade:g,focus,url}) => {
       const card = el('article',undefined,'student-entry');
-      card.append(el('h3',title), el('p','Grade ' + g + ' · ' + focus)); root.append(card);
+      card.append(el('h3',title), el('p','Grade ' + g + ' · ' + focus));
+      if (url && /^https:\/\//i.test(url)) {
+        const link = el('a','Buka materi ↗','outline');
+        link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(link);
+      }
+      root.append(card);
     });
   } else {
     const rows = entries.filter(e => e.type === types[active]).sort((a,b) => (b.date || '').localeCompare(a.date || ''));
@@ -99,7 +106,7 @@ function render() {
   }
 }
 function clear() {
-  subscriptions.forEach(fn => fn()); subscriptions = []; profile = null; entries = [];
+  subscriptions.forEach(fn => fn()); subscriptions = []; profile = null; entries = []; library = [];
   $('#student-dashboard').hidden = true; $('#student-login').hidden = false;
 }
 $('#student-login-form').onsubmit = async e => {
@@ -129,6 +136,10 @@ connect().then(svc => {
     subscriptions.push(s.onSnapshot(s.collection(db,'students',user.uid,'entries'), snap => {
       if (current !== generation) return;
       entries = snap.docs.map(d => ({...d.data(), id:d.id})); render();
+    }, e => status(errorText(e))));
+    subscriptions.push(s.onSnapshot(s.collection(db,'songLibrary'), snap => {
+      if (current !== generation) return;
+      library = snap.docs.map(d => d.data()); render();
     }, e => status(errorText(e))));
   });
 }).catch(e => status(errorText(e)));
