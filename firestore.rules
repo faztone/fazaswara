@@ -55,7 +55,8 @@ service cloud.firestore {
         list.hasOnly(['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12','s13','s14','s15','s16','s17','s18','s19','s20','s21','s22','s23','s24','s25','s26','s27','s28','s29','s30','s31','s32','s33','s34','s35','s36','s37','s38','s39','s40']);
     }
     match /students/{uid} {
-      allow read: if admin() || ownStudent(uid);
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if admin();
       allow create, delete: if admin();
       allow update: if admin() || (ownStudent(uid) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed']) &&
@@ -67,6 +68,20 @@ service cloud.firestore {
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done']) &&
           request.resource.data.done is bool);
       }
+    }
+    match /studentApplications/{uid} {
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if admin();
+      allow create: if request.auth != null && request.auth.uid == uid &&
+        !exists(/databases/$(database)/documents/students/$(uid)) &&
+        request.resource.data.keys().hasOnly(['name','email','instrument','status','createdAt']) &&
+        request.resource.data.keys().hasAll(['name','email','instrument','status','createdAt']) &&
+        request.resource.data.name is string && request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 80 &&
+        request.resource.data.email is string && request.resource.data.email == request.auth.token.email &&
+        request.resource.data.instrument in ['Piano','Gitar'] &&
+        request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow update, delete: if admin();
     }
     match /songLibrary/{id} {
       allow read: if admin() || (request.auth != null &&
