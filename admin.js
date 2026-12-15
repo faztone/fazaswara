@@ -127,7 +127,7 @@ if (!configured) {
   say('Isi konfigurasi Firebase FAZASWARA di firebase-config.js untuk mengaktifkan admin.');
   login.querySelector('button').disabled = true;
 } else {
-  connect().then(svc => {
+  connect('admin').then(svc => {
     services = svc;
     const { auth, authSdk: a, db, dbSdk: s } = svc;
     let generation = 0;

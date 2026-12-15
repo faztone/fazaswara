@@ -1,17 +1,17 @@
 import { firebaseConfig } from './firebase-config.js';
 export const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.appId);
-let connection;
-export function connect() {
+const connections = new Map();
+export function connect(scope = 'student') {
   if (!configured) return Promise.reject(new Error('Konfigurasi Firebase belum diisi.'));
-  if (!connection) connection = (async () => {
+  if (!connections.has(scope)) connections.set(scope, (async () => {
     const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
     const [appSdk, authSdk, dbSdk] = await Promise.all([
       import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
     ]);
-    const app = appSdk.initializeApp(firebaseConfig);
+    const app = scope === 'admin' ? appSdk.initializeApp(firebaseConfig, 'fazaswara-admin') : appSdk.initializeApp(firebaseConfig);
     return { auth: authSdk.getAuth(app), db: dbSdk.getFirestore(app), authSdk, dbSdk };
-  })().catch(error => { connection = undefined; throw error; });
-  return connection;
+  })().catch(error => { connections.delete(scope); throw error; }));
+  return connections.get(scope);
 }
 export const sampleCourses = [
   { id: 'piano', title: 'Les Piano', instrument: 'Piano', description: 'Belajar dasar piano, membaca notasi, akor, dan memainkan lagu favorit.', level: 'Pemula – Lanjutan', active: true },

@@ -180,7 +180,7 @@ $('#assessment-form').onsubmit = async e => {
     form.reset(); say(result === 'pass' ? 'Sertifikat diterbitkan. Grade berikutnya diperbarui jika tersedia.' : 'Hasil ujian disimpan.');
   } catch(e) { say(errorText(e)); } finally { button.disabled = false; }
 };
-connect().then(services => {
+connect('admin').then(services => {
   svc = services;
   const { auth, authSdk:a, db, dbSdk:s } = svc;
   a.onAuthStateChanged(auth, async user => {
