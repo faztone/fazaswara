@@ -1,9 +1,39 @@
 import { connect, errorText } from './backend.js';
 import { curriculum, songs, challengeIds, gradeNames } from './curriculum.js';
+import { icon, hydrateIcons } from './icons.js';
+hydrateIcons();
 const $ = s => document.querySelector(s);
 const menus = ['My Learning','My Grade','Skill Challenges','Progress Tracker','Song Library','Practice Assignment','Lesson Schedule','Teacher Feedback','Assessment','Certificate'];
 const types = { 'Practice Assignment':'assignment', 'Lesson Schedule':'schedule', 'Teacher Feedback':'feedback', Assessment:'assessment', Certificate:'certificate' };
+const menuMeta = {
+  'My Learning':['Ringkasan belajar','grid','Ruang belajar'],
+  'My Grade':['Grade saya','award'],
+  'Skill Challenges':['Kompetensi','checklist'],
+  'Progress Tracker':['Progres','chart'],
+  'Song Library':['Perpustakaan lagu','music','Materi & aktivitas'],
+  'Practice Assignment':['Tugas latihan','clipboard'],
+  'Lesson Schedule':['Jadwal les','calendar'],
+  'Teacher Feedback':['Feedback pengajar','message'],
+  Assessment:['Ujian','file'],
+  Certificate:['Sertifikat','award']
+};
+const studentRoutes = {
+  'My Learning':'ringkasan', 'My Grade':'grade', 'Skill Challenges':'kompetensi',
+  'Progress Tracker':'progres', 'Song Library':'lagu', 'Practice Assignment':'tugas',
+  'Lesson Schedule':'jadwal', 'Teacher Feedback':'feedback', Assessment:'ujian', Certificate:'sertifikat'
+};
+function pageFromHash() {
+  return menus.find(name => '#' + studentRoutes[name] === location.hash) || menus[0];
+}
 let services, profile, entries = [], library = [], active = menus[0], subscriptions = [], generation = 0;
+active = pageFromHash();
+window.addEventListener('popstate', () => {
+  active = pageFromHash(); if (profile) render();
+});
+window.addEventListener('hashchange', () => {
+  const page = pageFromHash();
+  if (page !== active) { active = page; if (profile) render(); }
+});
 function el(tag, text, cls) {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -18,6 +48,44 @@ function stat(label, value) {
   const n = el('div', undefined, 'student-stat');
   n.append(el('span', label), el('strong', value)); return n;
 }
+function navigateStudent(name, focusContent = true) {
+  if (active !== name) history.pushState({},'', '#' + studentRoutes[name]);
+  active = name; render();
+  if (focusContent) $('#student-content').focus({ preventScroll:true });
+}
+function shortcut(name, label, cls = 'student-action') {
+  const b = el('button',label,cls); b.type = 'button'; b.append(icon('arrow',17));
+  b.onclick = () => navigateStudent(name); return b;
+}
+function overview(root, grade, percent, challenges, completed) {
+  const hero = el('div',undefined,'learning-hero');
+  const copy = el('div',undefined,'learning-hero-copy');
+  copy.append(el('span','PROGRAM AKTIF','learning-kicker'), el('h2',profile.instrument + ' · Grade ' + grade),
+    el('p',gradeNames[grade] + ' · ' + completed.length + ' dari ' + challengeIds.length + ' kompetensi selesai.'));
+  copy.append(shortcut('Skill Challenges','Lanjutkan latihan','learning-cta'));
+  const ring = el('div',undefined,'progress-ring'); ring.style.setProperty('--progress',percent + '%');
+  ring.setAttribute('role','progressbar'); ring.setAttribute('aria-label','Progres kompetensi');
+  ring.setAttribute('aria-valuenow',String(percent));
+  ring.append(el('strong',percent + '%'),el('span','Progres'));
+  hero.append(copy,ring); root.append(hero);
+  const nextIndex = challengeIds.findIndex(id => !completed.includes(id));
+  const grid = el('div',undefined,'learning-grid');
+  const next = el('article',undefined,'learning-card'); next.append(icon('checklist',22),el('span','LATIHAN BERIKUTNYA','learning-label'));
+  next.append(el('h3',nextIndex < 0 ? 'Semua kompetensi dicentang' : challenges[nextIndex]?.skill || 'Kompetensi'),
+    el('p',nextIndex < 0 ? 'Hubungi pengajar untuk penilaian grade.' : challenges[nextIndex]?.module || ''));
+  next.append(shortcut('Skill Challenges','Buka kompetensi'));
+  const schedule = entries.filter(e => e.type === 'schedule').sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+  const today = new Date().toLocaleDateString('sv-SE');
+  const upcoming = schedule.find(e => !e.date || e.date >= today);
+  const lesson = el('article',undefined,'learning-card'); lesson.append(icon('calendar',22),el('span','JADWAL LES','learning-label'));
+  lesson.append(el('h3',upcoming?.title || 'Belum ada jadwal'),el('p',upcoming ? [upcoming.date,upcoming.body].filter(Boolean).join(' · ') : 'Jadwal dari pengajar akan muncul di sini.'));
+  lesson.append(shortcut('Lesson Schedule','Lihat jadwal'));
+  const tasks = entries.filter(e => e.type === 'assignment' && !e.done);
+  const task = el('article',undefined,'learning-card'); task.append(icon('clipboard',22),el('span','TUGAS LATIHAN','learning-label'),
+    el('h3',tasks.length + ' tugas aktif'),el('p',tasks.length ? 'Periksa tugas dari pengajar.' : 'Belum ada tugas yang perlu diselesaikan.'),
+    shortcut('Practice Assignment','Lihat tugas'));
+  grid.append(next,lesson,task); root.append(grid);
+}
 function render() {
   if (!profile) return;
   const root = $('#student-content'); root.replaceChildren();
@@ -29,18 +97,21 @@ function render() {
   $('#welcome-program').textContent = 'Les ' + profile.instrument + ' · Grade ' + grade;
   $('#student-nav').replaceChildren();
   menus.forEach(name => {
-    const b = el('button', name); b.type = 'button';
+    const [label, symbol, group] = menuMeta[name];
+    if (group) $('#student-nav').append(el('span',group,'student-nav-group'));
+    const b = el('button', label); b.type = 'button'; b.prepend(icon(symbol,18));
     if (name === active) b.setAttribute('aria-current','page');
-    b.onclick = () => { active = name; render(); };
+    b.onclick = () => {
+      navigateStudent(name,false);
+      [...$('#student-nav').querySelectorAll('button')].find(item => item.textContent === label)?.focus({preventScroll:true});
+    };
     $('#student-nav').append(b);
   });
-  root.append(el('span', 'STUDENT SPACE', 'eyebrow'), el('h2', active));
   if (active === 'My Learning') {
-    const grid = el('div', undefined, 'student-stats');
-    grid.append(stat('Instrumen', profile.instrument), stat('Grade', String(grade)), stat('Progres', percent + '%'));
-    root.append(grid, el('p', 'Lanjutkan latihan sesuai kompetensi grade kamu.'));
-    const b = el('button','Buka Skill Challenges','primary'); b.onclick = () => { active = 'Skill Challenges'; render(); }; root.append(b);
-  } else if (active === 'My Grade') {
+    overview(root,grade,percent,challenges,completed); return;
+  }
+  root.append(el('span','RUANG BELAJAR','learning-label'),el('h2',menuMeta[active][0]));
+  if (active === 'My Grade') {
     root.append(el('h3','Grade ' + grade + ' · ' + gradeNames[grade] + ' · ' + profile.instrument), el('p','Kompetensi grade saat ini'));
     skills.forEach((module,i) => root.append(el('div',(i+1) + '. ' + module.title,'student-entry')));
   } else if (active === 'Skill Challenges') {

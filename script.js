@@ -1,5 +1,8 @@
 import { configured, connect, sampleCourses, errorText } from './backend.js';
 import { supabaseConfig } from './firebase-config.js';
+import { icon, hydrateIcons } from './icons.js';
+import './home-ui.js';
+hydrateIcons();
 const $ = s => document.querySelector(s);
 const dialog = $('#booking'), form = $('#booking-form');
 let courses = configured ? [] : [...sampleCourses], filter = 'Semua';
@@ -22,7 +25,8 @@ function render() {
     body.append(make('h3', c.title), make('p', c.description));
     const meta = make('div', '', 'course-meta');
     meta.append(make('span', c.level, 'chip'), make('span', 'Privat', 'chip'));
-    const btn = make('button', 'Daftar kelas ↗', 'link-btn');
+    const btn = make('button', 'Daftar kelas', 'course-action');
+    btn.append(icon('arrow',16));
     btn.type = 'button';
     btn.addEventListener('click', () => openBooking(c.id));
     body.append(meta, btn); card.append(art, body); root.append(card);
@@ -61,7 +65,10 @@ form.elements.metode.addEventListener('change', locationField);
 form.addEventListener('input', () => { $('#result').hidden = true; });
 document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
   filter = btn.dataset.filter;
-  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('selected', b === btn));
+  document.querySelectorAll('[data-filter]').forEach(b => {
+    b.classList.toggle('selected', b === btn);
+    b.setAttribute('aria-pressed',String(b === btn));
+  });
   render();
 }));
 $('#search').addEventListener('input', render);
@@ -151,17 +158,3 @@ if (supabaseConfig.publishableKey) {
   });
 }
 
-// Search from the hero uses the same catalog filters.
-const heroSearch = $('#hero-search');
-function goToCatalog(query = '', category = 'Semua') {
-  $('#search').value = query;
-  filter = category;
-  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('selected', b.dataset.filter === category));
-  render();
-  document.querySelector('#program').scrollIntoView({ behavior: 'smooth' });
-}
-$('#hero-search-go').addEventListener('click', () => goToCatalog(heroSearch.value.trim()));
-heroSearch.addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); goToCatalog(heroSearch.value.trim()); }
-});
-document.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () => goToCatalog('', b.dataset.quick)));

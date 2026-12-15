@@ -1,35 +1,87 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8ff"><title>FAZASWARA</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio.css?v=2"><link rel="icon" type="image/svg+xml" href="assets/fazaswara-mark.svg"><link rel="stylesheet" href="brand.css?v=1"></head>
-<body class="studio-site">
-<div class="utility-bar"><div class="wrap"><span>Les Piano &amp; Gitar</span><a href="student/">Login Murid</a></div></div>
-<header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="index.html"><span class="brand-symbol" aria-hidden="true"></span><span>FAZASWARA</span></a>
-<nav class="desktop-nav"><a href="#program">Program</a><a href="#metode">Metode</a><a href="#cara-daftar">Cara Daftar</a></nav>
-<button class="primary" data-book>Daftar Les ↗</button></div></header>
-<main class="wrap">
-<section class="hero"><div class="hero-copy">
-<span class="hero-kicker">✦ &nbsp; LES MUSIK PRIVAT</span>
-<h1>Belajar musik<br><em>lebih dekat.</em></h1>
-<p>Les piano dan gitar online atau panggil guru ke rumah. Mulai dari dasar, lanjutkan sesuai tujuanmu.</p>
-<div class="hero-search"><span aria-hidden="true">⌕</span><input id="hero-search" type="search" aria-label="Cari program les" placeholder="Cari program, misalnya piano…"><button type="button" id="hero-search-go" aria-label="Cari program">→</button></div>
-<div class="actions hero-actions"><button class="outline" data-quick="Piano">♩ &nbsp; Piano</button><button class="outline" data-quick="Gitar">♫ &nbsp; Gitar</button><button class="outline" data-mode="Online">◉ &nbsp; Online</button><button class="outline" data-mode="Ke rumah">⌂ &nbsp; Ke rumah</button></div>
-<div class="hero-cta"><span>Atau</span> <button class="primary" data-book>Daftar Sekarang →</button></div>
-</div><span class="hero-decoration" aria-hidden="true">♫</span></section>
-<section id="program" class="section"><div class="section-head"><div><span class="eyebrow">KATALOG KELAS</span><h2>Program les</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Cari program..." aria-label="Cari program"></label></div>
-<div class="filters" aria-label="Filter program"><button class="selected" data-filter="Semua">Semua</button><button data-filter="Piano">Piano</button><button data-filter="Gitar">Gitar</button></div>
-<div id="courses" class="course-grid"></div><p id="empty" hidden>Program tidak ditemukan.</p><p id="catalog-status" class="muted" role="status"></p></section>
-<!-- TEACHER_PHOTO -->
-<section id="metode" class="section"><span class="eyebrow">PILIH CARA BELAJAR</span><h2>Metode kelas</h2><div class="method-grid"><article><span class="method-symbol">◉</span><h3>Online</h3><p>Belajar bersama guru melalui panggilan video.</p><button class="link-btn" data-mode="Online">Pilih online ↗</button></article><article><span class="method-symbol">⌂</span><h3>Guru ke rumah</h3><p>Ajukan kunjungan sesuai lokasi dan ketersediaan guru.</p><button class="link-btn" data-mode="Ke rumah">Ajukan kunjungan ↗</button></article></div></section>
-<section id="cara-daftar" class="section"><span class="eyebrow">PANDUAN</span><h2>Cara daftar</h2><div class="steps"><article><b>01</b><h3>Pilih program</h3><p>Pilih piano atau gitar.</p></article><article><b>02</b><h3>Isi pendaftaran</h3><p>Pilih metode dan isi data awal.</p></article><article><b>03</b><h3>Konfirmasi</h3><p>Admin menghubungi kamu untuk jadwal.</p></article></div></section>
-<section id="ulasan" class="section" hidden><span class="eyebrow">PENGALAMAN MURID</span><h2>Ulasan</h2>
-<div id="review-list" class="panel"></div>
-<form id="review-form" class="panel admin-form admin-block">
-<h3>Tulis ulasan</h3><label>Nama tampilan<input name="name" maxlength="60" required></label>
-<label>Rating<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
-<label>Ulasan<textarea name="text" maxlength="500" required></textarea></label>
-<button class="primary">Kirim ulasan</button><p id="review-status" role="status"></p></form></section>
-</main><footer><div class="wrap footer-inner"><strong>FAZASWARA</strong><a href="student/">Student Dashboard →</a></div></footer>
-  <dialog id="booking">
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14283b"><title>FAZASWARA</title>
+  <link rel="icon" type="image/svg+xml" href="assets/fazaswara-mark.svg">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio.css?v=2">
+  <link rel="stylesheet" href="brand.css?v=1"><link rel="stylesheet" href="experience.css?v=1">
+</head>
+<body class="studio-site experience-home">
+<header class="experience-header">
+  <div class="experience-bar">
+    <a class="brand" href="index.html"><span class="brand-symbol" aria-hidden="true"></span><span>FAZASWARA</span></a>
+    <nav class="home-nav" id="home-nav" aria-label="Navigasi utama">
+      <a href="#program">Program</a><a href="#metode">Metode</a><a href="#cara-daftar">Cara daftar</a>
+      <a class="mobile-student" href="student/">Portal murid</a>
+    </nav>
+    <div class="header-actions">
+      <a class="portal-link" href="student/" data-icon="user">Portal murid</a>
+      <button class="experience-button" data-book data-icon="arrow">Daftar les</button>
+      <button class="menu-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="home-nav" data-icon="menu"></button>
+    </div>
+  </div>
+</header>
+<main class="home-main">
+  <section class="concert-hero">
+    <div class="hero-image" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy-new">
+        <span class="section-kicker"><i></i> PRIVATE MUSIC STUDIO</span>
+        <h1>Belajar musik<br><em>lebih dekat.</em></h1>
+        <p>Les piano dan gitar dengan pendampingan personal. Bangun teknik, musikalitas, dan kepercayaan diri sesuai langkahmu.</p>
+        <div class="hero-buttons">
+          <button class="experience-button gold-button" data-book data-icon="arrow">Daftar les</button>
+          <a class="hero-outline" href="#program" data-icon="grid">Jelajahi program</a>
+        </div>
+      </div>
+      <div class="hero-caption"><span class="caption-line"></span><span>PIANO &amp; GUITAR</span></div>
+    </div>
+  </section>
+  <section class="home-section catalog-section" id="program">
+    <div class="section-heading">
+      <div><span class="section-kicker"><i></i> KATALOG</span><h2>Program les</h2><p>Pilih instrumen dan temukan kelas yang sesuai.</p></div>
+      <label class="catalog-search" data-icon="search"><input id="search" type="search" placeholder="Cari program" aria-label="Cari program"></label>
+    </div>
+    <div class="catalog-toolbar">
+      <div class="catalog-filters" aria-label="Filter instrumen">
+        <button class="selected" data-filter="Semua" aria-pressed="true" data-icon="grid">Semua</button>
+        <button data-filter="Piano" aria-pressed="false" data-icon="piano">Piano</button>
+        <button data-filter="Gitar" aria-pressed="false" data-icon="guitar">Gitar</button>
+      </div>
+    </div>
+    <div id="courses" class="course-grid"></div><p id="empty" hidden>Program tidak ditemukan.</p>
+    <p id="catalog-status" role="status"></p>
+  </section>
+  <!-- TEACHER_PHOTO -->
+  <section class="home-section" id="metode">
+    <div class="section-heading"><div><span class="section-kicker"><i></i> METODE</span><h2>Cara belajar</h2></div></div>
+    <div class="method-grid">
+      <article><span class="method-icon" data-icon="video"></span><h3>Online</h3><p>Belajar bersama pengajar melalui panggilan video.</p><button class="method-action" data-mode="Online" data-icon="arrow">Pilih online</button></article>
+      <article><span class="method-icon" data-icon="home"></span><h3>Guru ke rumah</h3><p>Ajukan kunjungan sesuai lokasi dan ketersediaan pengajar.</p><button class="method-action" data-mode="Ke rumah" data-icon="arrow">Ajukan kunjungan</button></article>
+    </div>
+  </section>
+  <section class="home-section" id="cara-daftar">
+    <div class="section-heading"><div><span class="section-kicker"><i></i> PANDUAN</span><h2>Mulai belajar</h2></div></div>
+    <div class="steps">
+      <article><b>01</b><h3>Pilih program</h3><p>Pilih piano atau gitar.</p></article>
+      <article><b>02</b><h3>Isi pendaftaran</h3><p>Pilih metode dan isi data awal.</p></article>
+      <article><b>03</b><h3>Konfirmasi</h3><p>Admin menghubungi kamu untuk jadwal.</p></article>
+    </div>
+  </section>
+  <section id="ulasan" class="home-section" hidden><div class="section-heading"><h2>Ulasan</h2></div>
+    <div id="review-list"></div>
+    <form id="review-form" class="panel admin-form">
+      <h3>Tulis ulasan</h3><label>Nama tampilan<input name="name" maxlength="60" required></label>
+      <label>Rating<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      <label>Ulasan<textarea name="text" maxlength="500" required></textarea></label>
+      <button class="experience-button">Kirim ulasan</button><p id="review-status" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer class="experience-footer"><div><strong>FAZASWARA</strong><a href="student/">Portal murid <span data-icon="arrow"></span></a></div></footer>
+
+<dialog id="booking">
     <form id="booking-form">
       <div class="dialog-head"><div><div class="eyebrow"><span class="line"></span> PENDAFTARAN</div><h2>Daftar les</h2></div><button type="button" class="close" aria-label="Tutup">x</button></div>
       <p>Isi data awal untuk mengajukan kelas privat.</p>
@@ -44,4 +96,6 @@
     </form>
   </dialog>
 
-<script type="module" src="script.js?v=2"></script></body></html>
+
+<script type="module" src="script.js?v=51"></script>
+</body></html>

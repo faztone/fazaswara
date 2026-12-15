@@ -27,4 +27,10 @@ for (const [key, page] of Object.entries(adminPages)) {
   assert.equal(await readFile('dist' + page.path + 'index.html','utf8'), adminTemplate);
 }
 for (const file of ['dist/admin-ui.css','dist/admin-nav.js']) await access(file);
+for (const file of ['dist/experience.css','dist/icons.js','dist/home-ui.js']) await access(file);
+for (const file of ['dist/index.html','dist/student/index.html']) {
+  const html = await readFile(file,'utf8');
+  assert.ok(html.includes('experience.css'));
+  assert.ok(html.includes('FAZASWARA'));
+}
 console.log('Curriculum and build checks passed.');

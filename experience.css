@@ -1,0 +1,273 @@
+:root {
+  --night:#14283b;
+  --night-deep:#0d1c2b;
+  --ink-modern:#192d40;
+  --muted-modern:#586777;
+  --paper-modern:#f7f5f0;
+  --line-modern:#dfdfd9;
+  --gold:#dfb96b;
+  --gold-dark:#806125;
+  --teal:#246b70;
+  --ui-font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  --display-font:Georgia,"Times New Roman",serif;
+}
+.experience-home,.experience-student {
+  font-family:var(--ui-font);color:var(--ink-modern);background:var(--paper-modern);
+  -webkit-font-smoothing:antialiased;
+}
+.ui-icon {display:inline-block;flex:none;vertical-align:middle}
+.experience-header {position:sticky;top:0;z-index:10;background:#fbfaf7f5;border-bottom:1px solid var(--line-modern);backdrop-filter:blur(14px)}
+.experience-bar {
+  width:min(1440px,100%);margin:auto;padding:10px clamp(18px,4.5vw,72px);
+  min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.experience-home .brand,.experience-student .brand {
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--ui-font);
+  font-size:19px;font-weight:780;letter-spacing:.015em;color:var(--night);white-space:nowrap;
+}
+.experience-home .brand .brand-symbol,.experience-student .brand .brand-symbol {width:42px;height:42px;flex-basis:42px}
+.home-nav,.header-actions,.hero-buttons,.catalog-filters,.catalog-toolbar {display:flex;align-items:center;gap:10px}
+.home-nav {gap:clamp(14px,2.5vw,36px)}
+.home-nav a,.portal-link {font-size:14px;font-weight:650;color:var(--muted-modern)}
+.home-nav a {padding:8px 0;border-bottom:2px solid transparent}
+.home-nav a:hover,.home-nav a[aria-current] {color:var(--night);border-color:var(--gold-dark)}
+.portal-link {display:inline-flex;align-items:center;gap:7px;padding:9px 10px;border-radius:8px}
+.portal-link:hover {background:#eeece6;color:var(--night)}
+.experience-button,.hero-outline,.course-action,.method-action,.student-action,.learning-cta {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:var(--ui-font);font-size:14px;font-weight:700;letter-spacing:0;
+  border-radius:9px;border:1px solid transparent;line-height:1.35;cursor:pointer;
+}
+.experience-button {background:var(--night);color:#fff;padding:11px 16px}
+.experience-button:hover,.learning-cta:hover {background:#29465e}
+.experience-button .ui-icon,.course-action .ui-icon,.method-action .ui-icon,.student-action .ui-icon,.learning-cta .ui-icon {order:2}
+.menu-toggle,.mobile-student {display:none}
+.menu-toggle {width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--line-modern);border-radius:9px;color:var(--night);background:transparent}
+.home-main {width:100%;margin:0}
+.concert-hero {
+  position:relative;isolation:isolate;overflow:hidden;min-height:clamp(450px,40vw,610px);
+  background:var(--night-deep);color:#fff;
+}
+.hero-image {
+  position:absolute;inset:0 0 0 35%;z-index:-1;
+  background: url('assets/piano-studio.png') 62% center / cover no-repeat;
+}
+.hero-image:after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--night-deep) 0%,#0d1c2be8 10%,#0d1c2b75 32%,#0d1c2b0a 70%),
+    linear-gradient(0deg,#0d1c2b66,transparent 34%);
+}
+.hero-inner {
+  position:relative;width:min(1440px,100%);margin:auto;min-height:inherit;
+  padding:clamp(48px,6vw,90px) clamp(18px,4.5vw,72px);
+  display:flex;align-items:center;
+}
+.hero-copy-new {max-width:620px;width:55%}
+.section-kicker,.learning-kicker,.learning-label,.sidebar-caption {
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;line-height:1.4;
+  font-weight:750;letter-spacing:.15em;color:var(--gold-dark);
+}
+.section-kicker i {display:inline-block;width:22px;height:2px;background:currentColor}
+.concert-hero .section-kicker,.auth-art .section-kicker {color:var(--gold)}
+.hero-copy-new h1,.auth-art h2 {
+  font-family:var(--display-font);font-weight:400;letter-spacing:-.055em;
+  line-height:1.02;color:#fff;
+}
+.hero-copy-new h1 {font-size:clamp(48px,6.2vw,96px);margin:21px 0 18px}
+.hero-copy-new h1 em {font-weight:400;color:var(--gold)}
+.hero-copy-new p {font-size:clamp(16px,1.5vw,21px);line-height:1.65;color:#d6dce2;max-width:520px;margin:0 0 25px}
+.hero-buttons {flex-wrap:wrap;gap:10px}
+.gold-button {background:var(--gold);color:var(--night-deep);border-color:var(--gold);padding:13px 19px}
+.gold-button:hover {background:#edca85}
+.hero-outline {background:#ffffff0b;color:#fff;border-color:#ffffff55;padding:13px 18px}
+.hero-outline:hover {background:#ffffff1c}
+.hero-caption {
+  position:absolute;right:clamp(18px,4.5vw,72px);bottom:20px;display:flex;align-items:center;gap:10px;
+  font-size:10px;font-weight:700;letter-spacing:.18em;color:#e6d9c6;
+}
+.caption-line {width:36px;height:1px;background:var(--gold)}
+.home-section,.experience-home .teacher-photo {
+  width:min(1440px,100%);margin:auto;padding:clamp(30px,4.5vw,70px) clamp(18px,4.5vw,72px);
+  scroll-margin-top:72px;
+}
+.home-section + .home-section {border-top:1px solid var(--line-modern)}
+.section-heading {display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.section-heading h2,.experience-student .student-welcome h1,.experience-student .login-card h1 {
+  font-family:var(--display-font);font-weight:400;letter-spacing:-.045em;line-height:1.12;
+  font-size:clamp(32px,3.6vw,54px);color:var(--ink-modern);margin:6px 0;
+}
+.section-heading p {margin:4px 0;color:var(--muted-modern);font-size:16px}
+.catalog-toolbar {margin:0 0 18px}
+.catalog-filters {gap:6px;flex-wrap:wrap}
+.catalog-filters button,.catalog-search {
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-modern);
+  background:#fff;color:var(--muted-modern);border-radius:9px;padding:9px 13px;font-size:14px;font-weight:650;
+}
+.catalog-filters button.selected,.catalog-filters button[aria-pressed=true] {background:var(--night);color:#fff;border-color:var(--night)}
+.catalog-filters button:hover {border-color:var(--night)}
+.catalog-search {padding:2px 12px;gap:8px}
+.catalog-search input {border:0!important;margin:0!important;padding:10px 0!important;width:170px!important;background:transparent!important}
+.experience-home .course-grid,.experience-home .method-grid,.experience-home .steps {gap:16px}
+.experience-home .course-card {
+  background:#fff;border:1px solid var(--line-modern);border-radius:16px;overflow:hidden;
+  box-shadow:0 3px 14px #14283b0a;transition:transform .18s,box-shadow .18s;
+}
+.experience-home .course-card:hover {transform:translateY(-3px);box-shadow:0 9px 22px #14283b19}
+.experience-home .course-image {height:clamp(160px,19vw,290px);position:relative}
+.experience-home .course-image .chip {
+  background:#14283bdc;color:white;border:1px solid #ffffff40;border-radius:7px;
+  font-size:12px;font-weight:700;left:14px;bottom:14px;padding:5px 10px;
+}
+.experience-home .course-body {padding:clamp(16px,2vw,26px)}
+.experience-home .course-body h3,.experience-home .method-grid h3,.experience-home .steps h3 {
+  font-size:clamp(19px,1.8vw,25px);font-weight:720;letter-spacing:-.035em;color:var(--ink-modern)
+}
+.experience-home .course-body p,.experience-home .method-grid p,.experience-home .steps p {color:var(--muted-modern)}
+.experience-home .course-meta {gap:6px}
+.experience-home .course-meta .chip {border:1px solid var(--line-modern);background:var(--paper-modern);color:var(--muted-modern);border-radius:6px}
+.course-action,.method-action,.student-action {
+  color:var(--night);background:transparent;border:1px solid var(--line-modern);padding:9px 12px;
+}
+.course-action:hover,.method-action:hover,.student-action:hover {border-color:var(--teal);color:var(--teal);background:#f2f8f7}
+.experience-home .method-grid article,.experience-home .steps article {
+  padding:clamp(18px,2.5vw,32px);border:1px solid var(--line-modern);border-radius:16px;background:#fff;
+}
+.method-icon {
+  display:inline-flex;align-items:center;justify-content:center;background:#e7efed;color:var(--teal);
+  width:40px;height:40px;border-radius:10px;margin-bottom:14px;
+}
+.experience-home .steps b {font-family:var(--display-font);font-size:26px;font-weight:400;color:var(--gold-dark)}
+.experience-footer {background:var(--night-deep);color:#fff;margin:0}
+.experience-footer > div {width:min(1440px,100%);margin:auto;padding:22px clamp(18px,4.5vw,72px);display:flex;align-items:center;justify-content:space-between}
+.experience-footer a {display:flex;gap:7px;align-items:center;color:#e0d4bc;font-size:14px}
+.experience-home dialog {border:1px solid var(--line-modern);border-radius:16px;box-shadow:0 18px 60px #0d1c2b42}
+.experience-home dialog .primary,.experience-student .experience-button {background:var(--night);color:white}
+.experience-home #catalog-status:empty {display:none}
+.experience-student .experience-wrap {width:min(1440px,100%);margin:0 auto;padding:clamp(20px,4vw,58px) clamp(18px,4.5vw,72px)}
+.auth-layout {display:grid;grid-template-columns:minmax(300px,470px) minmax(0,1fr);gap:18px;align-items:stretch;max-width:1100px;margin:clamp(10px,3vh,40px) auto}
+.auth-layout:has(#student-login[hidden]) {display:none}
+.experience-student .login-card {
+  width:100%;max-width:none;margin:0;background:#fff;border:1px solid var(--line-modern);
+  border-radius:17px;padding:clamp(22px,3vw,40px);box-shadow:0 4px 18px #14283b0a;
+}
+.experience-student .login-card h1 {font-size:clamp(32px,3vw,46px);margin:10px 0 16px}
+.experience-student .auth-tabs {background:#f0efea;border:1px solid var(--line-modern);border-radius:10px;padding:4px;gap:4px}
+.experience-student .auth-tabs button {border-radius:7px;color:var(--muted-modern);font-size:14px;padding:9px}
+.experience-student .auth-tabs button[aria-pressed=true] {color:var(--night);box-shadow:0 1px 4px #14283b18}
+.experience-student .login-card label {font-size:13px;font-weight:700;color:var(--ink-modern)}
+.experience-student .login-card input,.experience-student .login-card select {
+  border:1px solid #cdd4d8;border-radius:9px;background:#fff;padding:11px 12px;color:var(--ink-modern);
+}
+.experience-student .login-card .experience-button {width:100%;margin-top:4px;padding:12px}
+.auth-art {
+  min-height:360px;border-radius:17px;position:relative;overflow:hidden;display:flex;align-items:end;
+  background:linear-gradient(0deg,#0d1c2bf5,#0d1c2b12 75%),url('assets/piano-studio.png') 65% center / cover;
+  color:white;padding:clamp(24px,3.5vw,48px);
+}
+.auth-art h2 {font-size:clamp(36px,4vw,60px);margin:12px 0}
+.auth-art p {color:#d9e0e5;max-width:400px;margin:0}
+.experience-student .student-welcome {margin:0 0 24px;align-items:center}
+.experience-student .student-welcome h1 {margin:5px 0;font-size:clamp(30px,3vw,48px)}
+.experience-student .student-welcome p {margin:0;font-size:15px;color:var(--muted-modern)}
+.experience-student .student-welcome .outline {
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-modern);border-radius:9px;
+  color:var(--night);padding:10px 13px;background:#fff;font-size:13px;
+}
+.experience-student .student-layout {grid-template-columns:230px minmax(0,1fr);gap:20px}
+.student-sidebar {background:#fff;border:1px solid var(--line-modern);border-radius:16px;padding:14px 10px;position:sticky;top:88px}
+.sidebar-caption {padding:4px 10px 10px;color:var(--muted-modern);font-size:10px}
+.experience-student #student-nav {display:grid;gap:3px;background:transparent;border:0;padding:0}
+.student-nav-group {font-size:10px;font-weight:750;letter-spacing:.1em;color:var(--muted-modern);padding:11px 10px 4px;text-transform:uppercase}
+.experience-student #student-nav button {
+  display:flex;align-items:center;gap:10px;color:var(--muted-modern);border:0;border-radius:8px;
+  padding:10px;background:transparent;font-size:14px;font-weight:650;
+}
+.experience-student #student-nav button:hover {background:#f2f3ef;color:var(--night)}
+.experience-student #student-nav button[aria-current=page] {background:#e6f0ee;color:#18595e}
+.experience-student .student-content {background:transparent;border:0;border-radius:0;padding:0;min-width:0}
+.experience-student .student-content:focus {outline:none}
+.learning-hero {
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;border-radius:17px;padding:clamp(20px,3.5vw,42px);
+  background:linear-gradient(110deg,var(--night-deep),#25465b);color:#fff;
+}
+.learning-hero:after {
+  content:"";position:absolute;inset:0 0 0 48%;z-index:-1;opacity:.15;
+  background:repeating-linear-gradient(0deg,transparent 0 15px,#e0bd75 16px 17px,transparent 18px 28px);
+  transform:rotate(-10deg) scale(1.35);
+}
+.learning-kicker {color:var(--gold)}
+.learning-hero h2 {font-family:var(--display-font);font-weight:400;letter-spacing:-.045em;color:#fff;font-size:clamp(29px,3.5vw,50px);margin:8px 0}
+.learning-hero p {color:#d6dfe5;margin:0 0 16px}
+.learning-cta {padding:10px 14px;background:var(--gold);color:var(--night-deep)}
+.learning-cta:hover {background:#edca85}
+.progress-ring {
+  width:clamp(85px,11vw,150px);aspect-ratio:1;flex:none;border-radius:50%;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#1b3448 59%,transparent 61%),conic-gradient(var(--gold) var(--progress),#ffffff30 0);
+}
+.progress-ring strong {font-size:clamp(23px,3vw,40px);line-height:1.1}
+.progress-ring span {font-size:11px;color:#d6dfe5}
+.learning-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.learning-card,.experience-student .student-entry,.experience-student .student-content > h2 {
+  background:#fff;border:1px solid var(--line-modern);border-radius:14px;
+}
+.learning-card {padding:18px;display:flex;align-items:flex-start;flex-direction:column;gap:7px}
+.learning-card > .ui-icon {color:var(--teal);margin-bottom:4px}
+.learning-label {color:var(--teal);font-size:10px;letter-spacing:.12em}
+.learning-card h3 {font-size:17px;line-height:1.3;letter-spacing:-.025em;margin:0;color:var(--ink-modern)}
+.learning-card p {font-size:14px;color:var(--muted-modern);margin:0 0 5px;overflow-wrap:anywhere}
+.learning-card button {margin-top:auto;font-size:12px;padding:8px 10px}
+.experience-student .student-content > h2 {padding:16px 0;background:transparent;border:0;font-size:clamp(27px,3vw,40px);margin:4px 0 10px}
+.experience-student .student-entry {padding:16px;background:#fff}
+.experience-student .challenge-row {padding:12px;background:#fff;border:1px solid var(--line-modern);margin:5px 0;border-radius:9px}
+.experience-student .challenge-row input {accent-color:var(--teal)}
+.experience-student .student-progress span {background:var(--teal)}
+@media(max-width:900px) {
+  .home-nav {gap:12px}
+  .experience-bar {gap:10px}
+  .experience-student .student-layout {grid-template-columns:185px minmax(0,1fr);gap:14px}
+  .learning-grid {grid-template-columns:1fr}
+}
+@media(max-width:760px) {
+  .experience-bar {min-height:60px;padding:8px 14px}
+  .experience-home .brand,.experience-student .brand {font-size:16px;gap:4px}
+  .experience-home .brand .brand-symbol,.experience-student .brand .brand-symbol {width:34px;height:34px;flex-basis:34px}
+  .experience-home .header-actions .portal-link {display:none}
+  .experience-home .menu-toggle {display:inline-flex}
+  .experience-home .home-nav {
+    display:none;position:absolute;top:100%;left:0;right:0;padding:10px 16px 16px;
+    background:#fbfaf7;border-bottom:1px solid var(--line-modern);box-shadow:0 8px 14px #14283b16;
+  }
+  .experience-home .home-nav.is-open {display:grid}
+  .experience-home .mobile-student {display:block}
+  .experience-home .header-actions {gap:6px}
+  .experience-home .header-actions .experience-button {padding:9px 11px;font-size:13px}
+  .concert-hero {min-height:0}
+  .hero-image {inset:0 0 0 15%;opacity:.65}
+  .hero-image:after {background:linear-gradient(90deg,#0d1c2bf5,#0d1c2b99 50%,#0d1c2b44)}
+  .hero-inner {padding:38px 18px 45px;min-height:365px}
+  .hero-copy-new {width:100%;max-width:480px}
+  .hero-copy-new h1 {font-size:clamp(42px,11vw,66px);margin:15px 0}
+  .hero-copy-new p {font-size:15px;line-height:1.55;margin-bottom:18px}
+  .hero-caption {right:16px;bottom:10px;font-size:8px}
+  .hero-buttons .experience-button,.hero-outline {padding:10px 12px;font-size:13px}
+  .home-section,.experience-home .teacher-photo {padding:27px 16px;scroll-margin-top:60px}
+  .section-heading {align-items:start;gap:10px;margin-bottom:14px}
+  .catalog-search {width:100%}
+  .catalog-search input {width:100%!important}
+  .auth-layout {grid-template-columns:1fr;margin:0 auto;max-width:470px}
+  .auth-art {min-height:190px;padding:20px}
+  .auth-art h2 {font-size:32px;margin:6px 0}
+  .experience-student .student-layout {grid-template-columns:1fr}
+  .student-sidebar {position:static;padding:6px;border-radius:11px;overflow:hidden}
+  .sidebar-caption,.student-nav-group {display:none}
+  .experience-student #student-nav {display:flex;overflow-x:auto;gap:4px;padding:2px}
+  .experience-student #student-nav button {white-space:nowrap;flex:none;padding:9px;font-size:13px}
+  .learning-grid {grid-template-columns:1fr}
+  .experience-student .student-welcome {align-items:start;gap:8px}
+  .learning-hero {padding:18px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
