@@ -42,6 +42,15 @@
 <label>Catatan ujian<textarea name="note" maxlength="2000" required></textarea></label>
 <button class="primary">Simpan hasil ujian</button></form>
 <div id="learning-entries"></div>
+<hr><h3>Song Library</h3>
+<form id="song-form" class="admin-form">
+<label>Judul lagu<input name="title" maxlength="120" required></label>
+<div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
+<label>Grade<select name="grade"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+<label>Fokus latihan<input name="focus" maxlength="300" required></label>
+<label>Tautan materi HTTPS (opsional)<input name="url" type="url" placeholder="https://"></label>
+<button class="primary">Tambah lagu</button></form>
+<div id="admin-song-list"></div>
 </section>
 </div></main><script type="module" src="admin.js"></script><script type="module" src="learning-admin.js"></script></body></html>
 
