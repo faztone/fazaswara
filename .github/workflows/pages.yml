@@ -30,7 +30,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: npx --yes firebase-tools@14.15.2 emulators:exec --only auth,firestore --project demo-fazaswara "node school-rules.test.mjs"
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Test school workflows with Firebase emulators
+        run: |
+          npx --yes firebase-tools@14.15.2 emulators:exec --only auth,firestore,hosting --project demo-fazaswara "node school-rules.test.mjs && node school-browser.test.mjs"
       - uses: actions/upload-artifact@v4
         with:
           name: firebase-site
