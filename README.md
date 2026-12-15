@@ -63,8 +63,8 @@ Pendaftaran dan ulasan publik memerlukan perlindungan spam sebelum menerima traf
 - Domain tetap https://fazaswara-a1a61.web.app/ . Firebase Hosting melayani file web pada domain ini, Authentication dan Firestore menangani akun serta data.
 - Tidak ada deployment ke GitHub Pages.
 
-### Konfigurasi CI satu kali
+### Identitas CI
 
-Siapkan identitas Workload Identity Federation yang dibatasi ke repository `faztone/fazaswara` dan branch `main`, beserta service account dengan izin deploy Hosting dan Rules yang disetujui pemilik project. Di GitHub Settings → Secrets and variables → Actions → Variables, isi `FIREBASE_WIF_PROVIDER` dengan nama resource provider dan `FIREBASE_DEPLOY_SERVICE_ACCOUNT` dengan email service account. Tidak perlu menyimpan private key di GitHub.
+GitHub Actions memakai Workload Identity Federation untuk repository `faztone/fazaswara` pada branch `main`. Nama provider dan email service account disimpan di workflow dan tidak berisi private key. Service account memiliki izin Firebase Hosting Admin, Firebase Rules Admin, dan Service Usage Consumer pada project `fazaswara-a1a61`.
 
-Sebelum kedua variabel tersedia, workflow hanya membangun dan menguji. Periksa tab Actions untuk status deploy. Workflow dapat dijalankan ulang melalui Run workflow pada branch main.
+Workflow dapat dijalankan ulang melalui Actions → Firebase CI/CD → Run workflow pada branch main. Periksa hasil job deploy untuk status publikasi.
