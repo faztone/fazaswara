@@ -1,12 +1,20 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8ff"><title>Faza Music Studio — Les Piano & Gitar</title><link rel="stylesheet" href="styles.css"></head>
-<body>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8ff"><title>Faza Music Studio — Les Piano & Gitar</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio.css"></head>
+<body class="studio-site">
+<div class="utility-bar"><div class="wrap"><span>♫ &nbsp; Faza Music Studio</span><a href="#metode">Les online &amp; ke rumah →</a></div></div>
 <header class="site-header"><div class="wrap header-inner">
 <a class="brand" href="index.html"><span class="mark">♫</span><span>Faza <b>Music Studio</b><small>PRIVATE MUSIC LESSONS</small></span></a>
 <nav class="desktop-nav"><a href="#program">Program</a><a href="#metode">Metode</a><a href="#cara-daftar">Cara Daftar</a></nav>
 <button class="primary" data-book>Daftar Les ↗</button></div></header>
 <main class="wrap">
-<section class="hero"><div class="hero-copy"><span class="pill">♫ &nbsp; LES MUSIK PRIVAT</span><h1>Belajar musik lebih dekat.</h1><p>Les piano dan gitar online atau panggil guru ke rumah. Mulai dari dasar, lanjutkan sesuai tujuanmu.</p><div class="actions"><button class="primary" data-book>Daftar Sekarang ↗</button><a class="outline" href="#program">Lihat Program ↓</a></div></div><span class="hero-note">PIANO & GITAR</span></section>
+<section class="hero"><div class="hero-copy">
+<span class="hero-kicker">✦ &nbsp; LES MUSIK PRIVAT</span>
+<h1>Belajar musik<br><em>lebih dekat.</em></h1>
+<p>Les piano dan gitar online atau panggil guru ke rumah. Mulai dari dasar, lanjutkan sesuai tujuanmu.</p>
+<div class="hero-search"><span aria-hidden="true">⌕</span><input id="hero-search" type="search" aria-label="Cari program les" placeholder="Cari program, misalnya piano…"><button type="button" id="hero-search-go" aria-label="Cari program">→</button></div>
+<div class="actions hero-actions"><button class="outline" data-quick="Piano">♩ &nbsp; Piano</button><button class="outline" data-quick="Gitar">♫ &nbsp; Gitar</button><button class="outline" data-mode="Online">◉ &nbsp; Online</button><button class="outline" data-mode="Ke rumah">⌂ &nbsp; Ke rumah</button></div>
+<div class="hero-cta"><span>Atau</span> <button class="primary" data-book>Daftar Sekarang →</button></div>
+</div><span class="hero-decoration" aria-hidden="true">♫</span></section>
 <section id="program" class="section"><div class="section-head"><div><span class="eyebrow">KATALOG KELAS</span><h2>Program les</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Cari program..." aria-label="Cari program"></label></div>
 <div class="filters" aria-label="Filter program"><button class="selected" data-filter="Semua">Semua</button><button data-filter="Piano">Piano</button><button data-filter="Gitar">Gitar</button></div>
 <div id="courses" class="course-grid"></div><p id="empty" hidden>Program tidak ditemukan.</p><p id="catalog-status" class="muted" role="status"></p></section>
