@@ -62,9 +62,8 @@
         </section>
         <section data-admin-page="approvals" class="admin-card" hidden>
           <h2>Permohonan akun murid</h2>
-          <p>Periksa data calon murid, lalu proses untuk menentukan grade awal atau tolak permohonan.</p>
+          <p>Akun dari portal murid masuk ke sini. Pilih grade awal bila perlu, lalu setujui.</p>
           <div id="student-applications" class="admin-list"><p>Memuat permohonan...</p></div>
-          <div id="approval-form-slot"></div>
         </section>
         <section data-admin-page="bookings" class="admin-card" hidden>
           <div class="card-heading"><div><h2>Daftar les</h2><p>Perbarui status setelah menghubungi calon murid.</p></div>
@@ -89,19 +88,7 @@
         </section>
         <section data-admin-page="students" hidden>
           <div class="admin-card"><h2>Daftar murid</h2><p>Murid yang sudah disetujui beserta program dan grade mereka.</p><div id="student-list" class="admin-list"></div></div>
-          <div id="student-form-slot"><details id="enroll-panel" class="admin-card form-panel"><summary>Tambah atau setujui murid</summary>
-            <p id="enroll-context">Gunakan formulir ini untuk mendaftarkan murid secara manual.</p>
-            <form id="enroll-form" class="admin-form">
-              <label>Nama murid<input name="name" maxlength="80" required></label>
-              <label>Email<input name="email" type="email" required></label>
-              <label id="enroll-password-label">Kata sandi awal<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
-              <label>UID akun yang sudah ada (opsional)<input name="uid" maxlength="128" placeholder="Isi jika akun Auth sudah dibuat"></label>
-              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
-              <label>Grade awal<select name="grade"><option value="0">0 Discovery</option><option value="1">1 Foundation</option><option value="2">2 Development</option><option value="3">3 Intermediate</option><option value="4">4 Advanced</option><option value="5">5 Performance</option></select></label></div>
-              <fieldset id="placement-rubric"><legend>Penilaian awal</legend></fieldset>
-              <button class="primary">Daftarkan murid</button>
-            </form>
-          </details></div>
+
         </section>
         <section data-admin-page="learning" hidden>
           <div class="admin-card"><h2>Pilih murid</h2><p>Pilih murid sebelum menambahkan materi atau hasil ujian.</p>
@@ -145,6 +132,6 @@
   </div>
 </main>
 <script type="module" src="admin.js?v=51"></script>
-<script type="module" src="learning-admin.js?v=51"></script>
+<script type="module" src="learning-admin.js?v=52"></script>
 </body>
 </html>

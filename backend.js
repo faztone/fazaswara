@@ -22,6 +22,8 @@ export function errorText(error) {
     'permission-denied': 'Akses ditolak. Periksa izin admin dan Firestore Rules.',
     'firestore/permission-denied': 'Akses ditolak. Periksa Firestore Rules.',
     'auth/invalid-credential': 'Email atau kata sandi salah.',
+    'auth/wrong-password': 'Email atau kata sandi salah.',
+    'auth/user-not-found': 'Akun belum terdaftar. Pilih Daftar murid.',
     'auth/email-already-in-use': 'Email sudah terdaftar. Silakan sign in.',
     'auth/weak-password': 'Gunakan kata sandi minimal 6 karakter.',
     'auth/invalid-email': 'Alamat email tidak valid.',

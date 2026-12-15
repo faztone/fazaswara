@@ -1,11 +1,11 @@
 import { connect, errorText } from './backend.js';
 import { criteria } from './curriculum.js';
-import { firebaseConfig } from './firebase-config.js';
 import { showAdminPage } from './admin-nav.js';
+import { approveStudent, rejectStudent } from './approve-student.js';
 const $ = s => document.querySelector(s);
 let svc, students = [], unsub, entriesUnsub, songUnsub, applicationsUnsub, generation = 0;
 const say = msg => { $('#learning-status').textContent = msg; };
-for (const id of ['placement-rubric','assessment-rubric']) {
+for (const id of ['assessment-rubric']) {
   const root = $('#' + id);
   criteria.forEach(([label,weight],i) => {
     const row = document.createElement('label'), input = document.createElement('input');
@@ -74,102 +74,46 @@ $('#song-form').onsubmit = async e => {
     form.reset(); say('Lagu ditambahkan ke perpustakaan.');
   } catch(e) { say(errorText(e)); } finally { button.disabled = false; }
 };
-const enroll = $('#enroll-form');
-let activeApproval = null;
-function syncPassword() {
-  const existing = Boolean(enroll.elements.uid.value.trim());
-  enroll.elements.password.required = !existing;
-  $('#enroll-password-label').hidden = existing;
-  if (existing) enroll.elements.password.value = '';
-}
-function resetEnrollment() {
-  activeApproval = null;
-  enroll.reset(); enroll.elements.uid.readOnly = false; enroll.elements.email.readOnly = false;
-  $('#enroll-context').textContent = 'Gunakan formulir ini untuk mendaftarkan murid secara manual.';
-  enroll.querySelector('button').textContent = 'Daftarkan murid';
-  const panel = $('#enroll-panel'); panel.querySelector('summary').textContent = 'Tambah atau setujui murid';
-  panel.open = false; $('#student-form-slot').append(panel); syncPassword();
-}
-enroll.elements.uid.oninput = syncPassword;
-document.addEventListener('admin:page', e => {
-  if (activeApproval && e.detail !== 'approvals') resetEnrollment();
-});
 function renderApplications(snapshot) {
   const root = $('#student-applications'); root.replaceChildren();
   const count = snapshot.size;
   $('#count-pending').textContent = count; $('#nav-pending').textContent = count; $('#nav-pending').hidden = !count;
-  if (snapshot.empty) {
-    root.append(node('p','Tidak ada permohonan akun yang menunggu.','empty-state'));
-  }
+  if (snapshot.empty) root.append(node('p','Tidak ada permohonan akun yang menunggu.','empty-state'));
   snapshot.docs.forEach(doc => {
     const app = doc.data(), row = node('div','','record'), info = node('div');
-    info.append(node('strong',app.name), node('p',app.email), node('p',app.instrument + ' · Menunggu persetujuan'));
-    const actions = document.createElement('div'); actions.className = 'record-actions';
-    const review = document.createElement('button'); review.type = 'button'; review.className = 'primary'; review.textContent = 'Tinjau & tentukan grade';
-    review.onclick = () => {
-      resetEnrollment(); activeApproval = doc.id;
-      for (const key of ['name','email','instrument']) enroll.elements[key].value = app[key];
-      enroll.elements.uid.value = doc.id; enroll.elements.uid.readOnly = true; enroll.elements.email.readOnly = true;
-      syncPassword();
-      const panel = $('#enroll-panel'); $('#approval-form-slot').append(panel);
-      panel.querySelector('summary').textContent = 'Persetujuan untuk ' + app.name;
-      $('#enroll-context').textContent = 'Tentukan grade dan isi penilaian awal untuk menyetujui akun ini.';
-      enroll.querySelector('button').textContent = 'Setujui akun murid';
-      panel.open = true; panel.scrollIntoView({behavior:'smooth', block:'start'}); enroll.elements.grade.focus({preventScroll:true});
+    info.append(node('strong',app.name), node('p',app.email), node('p','Menunggu persetujuan'));
+    const actions = node('div','','record-actions');
+    const gradeLabel = node('label','Grade awal'), grade = document.createElement('select');
+    for (let i = 0; i <= 5; i++) grade.append(option(String(i),'Grade ' + i));
+    gradeLabel.append(grade); actions.append(gradeLabel);
+    let instrument = ['Piano','Gitar'].includes(app.instrument) ? app.instrument : '';
+    if (!['Piano','Gitar'].includes(instrument)) {
+      const label = node('label','Instrumen'), select = document.createElement('select');
+      select.append(option('','Pilih instrumen'),option('Piano','Piano'),option('Gitar','Gitar'));
+      select.onchange = () => { instrument = select.value; approve.disabled = !instrument; };
+      label.append(select); actions.append(label);
+    } else info.append(node('p',instrument));
+    const approve = node('button','Setujui','primary'); approve.type = 'button'; approve.disabled = !instrument;
+    const reject = node('button','Tolak','outline'); reject.type = 'button';
+    approve.onclick = async () => {
+      approve.disabled = reject.disabled = true;
+      try {
+        await approveStudent(svc.db,svc.dbSdk,doc.id,Number(grade.value),instrument);
+        say('Akun murid disetujui.');
+      } catch (e) { say(errorText(e)); }
+      finally { approve.disabled = !instrument; reject.disabled = false; }
     };
-    const reject = document.createElement('button'); reject.type = 'button'; reject.className = 'outline'; reject.textContent = 'Tolak';
     reject.onclick = async () => {
-      if (!confirm('Tolak pendaftaran ini?')) return;
-      try { await svc.dbSdk.updateDoc(doc.ref,{status:'rejected'}); say('Pendaftaran ditolak.'); }
+      if (!confirm('Tolak permohonan akun ini?')) return;
+      approve.disabled = reject.disabled = true;
+      try { await rejectStudent(svc.db,svc.dbSdk,doc.id); say('Permohonan ditolak.'); }
       catch (e) { say(errorText(e)); }
+      finally { approve.disabled = !instrument; reject.disabled = false; }
     };
-    actions.append(review,reject); row.append(info,actions); root.append(row);
+    actions.append(approve,reject); row.append(info,actions); root.append(row);
   });
 }
-enroll.onsubmit = async e => {
-  e.preventDefault(); if (!svc) return;
-  const button = enroll.querySelector('button'); button.disabled = true;
-  let secondary, secondaryAuth, uid = enroll.elements.uid.value.trim(), created = false;
-  try {
-    const { db, dbSdk:s, authSdk:a } = svc;
-    const name = enroll.elements.name.value.trim(), email = enroll.elements.email.value.trim();
-    if (!uid) {
-      const appSdk = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js');
-      secondary = appSdk.initializeApp(firebaseConfig, 'enroll-' + crypto.randomUUID());
-      secondaryAuth = a.initializeAuth(secondary, { persistence: a.inMemoryPersistence });
-      const result = await a.createUserWithEmailAndPassword(secondaryAuth,email,enroll.elements.password.value);
-      uid = result.user.uid; created = true;
-    }
-    if (!name || !uid || uid.includes('/')) throw new Error('Nama atau UID tidak valid.');
-    const ref = s.doc(db,'students',uid);
-    await s.runTransaction(db, async tx => {
-      if ((await tx.get(ref)).exists()) throw new Error('Murid dengan UID ini sudah terdaftar.');
-      const applicationRef = s.doc(db,'studentApplications',uid);
-      const application = await tx.get(applicationRef);
-      if (application.exists() && application.data().status !== 'pending') throw new Error('Pendaftaran ini sudah diproses.');
-      tx.set(ref, { name, email, instrument:enroll.elements.instrument.value,
-        grade:Number(enroll.elements.grade.value), completed:[] });
-      tx.set(s.doc(s.collection(db,'students',uid,'entries'),'placement'), {
-        type:'assessment', title:'Placement Assessment', date:new Date().toLocaleDateString('sv-SE'),
-        body:'Grade ' + enroll.elements.grade.value + ' · ' + rubric(enroll)
-      });
-      if (application.exists()) tx.update(applicationRef,{status:'approved'});
-    });
-    const approved = Boolean(activeApproval);
-    resetEnrollment();
-    say(approved ? 'Akun murid disetujui.' : 'Akun murid terdaftar.');
-  } catch(e) {
-    say(errorText(e) + (created ? ' Akun Auth sudah dibuat. Simpan UID ini untuk melanjutkan pendaftaran: ' + uid : ''));
-  } finally {
-    if (secondaryAuth) await aSignOut(secondaryAuth);
-    if (secondary) {
-      const appSdk = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js');
-      await appSdk.deleteApp(secondary).catch(() => {});
-    }
-    button.disabled = false;
-  }
-};
-async function aSignOut(auth) { await svc.authSdk.signOut(auth).catch(() => {}); }
+
 $('#entry-form').onsubmit = async e => {
   e.preventDefault(); if (!svc || !selected()) { say('Pilih murid terlebih dahulu.'); return; }
   const form = e.currentTarget, button = form.querySelector('button'); button.disabled = true;
@@ -216,7 +160,7 @@ connect().then(services => {
     if (entriesUnsub) entriesUnsub();
     if (songUnsub) songUnsub();
     if (applicationsUnsub) applicationsUnsub();
-    resetEnrollment(); say('');
+    say('');
     $('#count-pending').textContent = '0'; $('#nav-pending').hidden = true;
     $('#student-applications').replaceChildren();
     $('#admin-song-list').replaceChildren();

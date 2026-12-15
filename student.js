@@ -1,6 +1,7 @@
 import { connect, errorText } from './backend.js';
 import { curriculum, songs, challengeIds, gradeNames } from './curriculum.js';
 import { icon, hydrateIcons } from './icons.js';
+import { ensureStudentApplication } from './student-registration.js';
 hydrateIcons();
 const $ = s => document.querySelector(s);
 const menus = ['My Learning','My Grade','Skill Challenges','Progress Tracker','Song Library','Practice Assignment','Lesson Schedule','Teacher Feedback','Assessment','Certificate'];
@@ -26,6 +27,7 @@ function pageFromHash() {
   return menus.find(name => '#' + studentRoutes[name] === location.hash) || menus[0];
 }
 let services, profile, entries = [], library = [], active = menus[0], subscriptions = [], generation = 0;
+let libraryLoaded = false, libraryLoading = false, libraryError = '';
 active = pageFromHash();
 window.addEventListener('popstate', () => {
   active = pageFromHash(); if (profile) render();
@@ -88,6 +90,7 @@ function overview(root, grade, percent, challenges, completed) {
 }
 function render() {
   if (!profile) return;
+  if (active === 'Song Library' && !libraryLoaded && !libraryLoading && !libraryError) loadLibrary();
   const root = $('#student-content'); root.replaceChildren();
   const grade = profile.grade, completed = profile.completed || [];
   const skills = curriculum[profile.instrument]?.[grade] || [];
@@ -139,6 +142,12 @@ function render() {
     fill.style.width = percent + '%'; bar.append(fill); root.append(bar);
   } else if (active === 'Song Library') {
     root.append(el('p','Referensi lagu untuk latihan ' + profile.instrument + '. Gunakan aransemen sesuai arahan pengajar.'));
+    if (libraryLoading) root.append(el('p','Memuat perpustakaan lagu.'));
+    if (libraryError) {
+      const retry = el('button','Coba muat lagi','outline');
+      retry.onclick = () => { libraryError = ''; render(); };
+      root.append(el('p',libraryError),retry);
+    }
     const items = (songs[profile.instrument] || []).map(([title,grade,focus]) => ({title,grade,focus}))
       .concat(library.filter(s => s.instrument === profile.instrument));
     items.filter(s => s.grade <= grade).forEach(({title,grade:g,focus,url}) => {
@@ -176,8 +185,24 @@ function render() {
     });
   }
 }
+async function loadLibrary() {
+  if (!services || !profile) return;
+  const current = generation;
+  libraryLoading = true;
+  try {
+    const { db, dbSdk:s } = services;
+    const snapshot = await s.getDocs(s.collection(db,'songLibrary'));
+    if (current !== generation) return;
+    library = snapshot.docs.map(d => d.data()); libraryLoaded = true;
+  } catch (error) {
+    if (current === generation) libraryError = errorText(error);
+  } finally {
+    if (current === generation) { libraryLoading = false; if (active === 'Song Library') render(); }
+  }
+}
 let authMode = 'login', registering = false, signedOutMode = 'login';
 let registrationUser = null;
+let registrationDraft = null;
 function updateRegistrationEmail() {
   const form = $('#student-register-form');
   const sameAccount = Boolean(registrationUser &&
@@ -210,6 +235,7 @@ document.querySelectorAll('[data-auth]').forEach(b => {
 });
 function clear() {
   subscriptions.forEach(fn => fn()); subscriptions = []; profile = null; entries = []; library = [];
+  libraryLoaded = false; libraryLoading = false; libraryError = '';
   $('#student-dashboard').hidden = true; authView(signedOutMode);
 }
 function watchUser(user) {
@@ -218,19 +244,57 @@ function watchUser(user) {
   signedOutMode = 'login';
   const { db, dbSdk:s } = services;
   let profileLoaded = false, applicationLoaded = false, application = null, listening = false;
+  let profileFromCache = true, applicationFromCache = true, attempted = false, appUnsub;
+  const retry = $('#retry-application');
+  retry.hidden = true;
   function showApplication() {
     if (!profileLoaded || !applicationLoaded || profile) return;
-    if (!application) { authView('register',user); return; }
     authView('pending',user);
+    if (!application) {
+      $('#application-title').textContent = 'Menyiapkan permohonan';
+      $('#application-message').textContent = 'Memeriksa akun dan menyiapkan persetujuan admin.';
+      if (profileFromCache || applicationFromCache) {
+        $('#application-message').textContent = 'Menunggu koneksi Firebase. Kamu bisa mencoba lagi.';
+        retry.hidden = false;
+        return;
+      }
+      retry.hidden = true;
+      if (attempted) return;
+      attempted = true;
+      (async () => {
+        try {
+          const role = await s.getDocFromServer(s.doc(db,'admins',user.uid));
+          if (current !== generation || profile || application) return;
+          if (role.exists() && role.data().enabled === true) {
+            $('#application-title').textContent = 'Akun admin';
+            $('#application-message').textContent = 'Gunakan akun murid untuk masuk ke portal ini.';
+            return;
+          }
+          const draft = registrationDraft?.uid === user.uid ? registrationDraft : {};
+          await ensureStudentApplication(db,s,user,draft);
+          if (registrationDraft?.uid === user.uid) registrationDraft = null;
+        } catch (error) {
+          if (current !== generation) return;
+          $('#application-title').textContent = 'Permohonan belum tersimpan';
+          $('#application-message').textContent = errorText(error);
+          retry.hidden = false;
+        }
+      })();
+      return;
+    }
+    retry.hidden = true;
+    status('');
     $('#application-title').textContent = application.status === 'rejected' ? 'Pendaftaran belum disetujui' : 'Menunggu persetujuan';
     $('#application-message').textContent = application.status === 'rejected'
-      ? 'Hubungi admin untuk informasi pendaftaran.' : 'Pendaftaran kamu sudah diterima. Dashboard tersedia setelah admin menyetujui dan menentukan grade awal.';
+      ? 'Hubungi admin untuk informasi pendaftaran.' : 'Permohonan kamu sudah masuk. Dashboard tersedia setelah admin menyetujui akunmu.';
   }
-  subscriptions.push(s.onSnapshot(s.doc(db,'students',user.uid), snap => {
+  subscriptions.push(s.onSnapshot(s.doc(db,'students',user.uid), { includeMetadataChanges:true }, snap => {
     if (current !== generation) return;
-    profileLoaded = true;
+    profileLoaded = true; profileFromCache = snap.metadata.fromCache || snap.metadata.hasPendingWrites;
     if (!snap.exists()) { profile = null; showApplication(); return; }
     profile = snap.data();
+    if (appUnsub) { appUnsub(); appUnsub = null; }
+    retry.hidden = true;
     if (!curriculum[profile.instrument]?.[profile.grade]) { status('Grade belum tersedia. Hubungi pengajar.'); return; }
     $('#student-login').hidden = true; $('#student-dashboard').hidden = false; status(''); render();
     if (listening) return;
@@ -239,16 +303,19 @@ function watchUser(user) {
       if (current !== generation) return;
       entries = data.docs.map(d => ({...d.data(), id:d.id})); render();
     }, e => status(errorText(e))));
-    subscriptions.push(s.onSnapshot(s.collection(db,'songLibrary'), data => {
-      if (current !== generation) return;
-      library = data.docs.map(d => d.data()); render();
-    }, e => status(errorText(e))));
   }, e => status(errorText(e))));
-  subscriptions.push(s.onSnapshot(s.doc(db,'studentApplications',user.uid), snap => {
+  appUnsub = s.onSnapshot(s.doc(db,'studentApplications',user.uid), { includeMetadataChanges:true }, snap => {
     if (current !== generation) return;
+    applicationFromCache = snap.metadata.fromCache || snap.metadata.hasPendingWrites;
     applicationLoaded = true; application = snap.exists() ? snap.data() : null; showApplication();
-  }, e => status(errorText(e))));
+  }, e => status(errorText(e)));
+  subscriptions.push(() => { if (appUnsub) appUnsub(); });
+  retry.onclick = () => {
+    if (profileFromCache || applicationFromCache) { watchUser(user); return; }
+    attempted = false; retry.hidden = true; showApplication();
+  };
 }
+
 $('#student-login-form').onsubmit = async e => {
   e.preventDefault(); if (!services) return;
   const form = e.currentTarget, b = form.querySelector('button'); b.disabled = true;
@@ -272,9 +339,10 @@ $('#student-register-form').onsubmit = async e => {
       user = null;
     }
     if (!user) user = (await a.createUserWithEmailAndPassword(auth,email,f.password.value)).user;
-    await s.setDoc(s.doc(db,'studentApplications',user.uid), {
-      name, email:user.email, instrument, status:'pending', createdAt:s.serverTimestamp()
-    });
+    registrationDraft = { uid:user.uid, name, instrument };
+    await a.updateProfile(user,{displayName:name}).catch(() => {});
+    await ensureStudentApplication(db,s,user,registrationDraft);
+    registrationDraft = null;
     form.reset();
   } catch(error) { failure = error; }
   finally {

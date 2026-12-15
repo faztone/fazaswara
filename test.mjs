@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './registration.test.mjs';
 import { access, readFile } from 'node:fs/promises';
 import { adminPages } from './admin-nav.js';
 import { curriculum, challengeIds, criteria, gradeNames } from './curriculum.js';
