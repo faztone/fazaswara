@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin — Faza Music Studio</title><link rel="stylesheet" href="styles.css"></head>
+<body><header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="mark">♫</span><span>Faza Music Studio<small>ADMIN</small></span></a><a class="outline" href="index.html">Ke website</a></div></header>
+<main class="wrap admin-wrap">
+<section id="login-panel" class="panel"><span class="eyebrow">DASHBOARD</span><h2>Login admin</h2>
+<form id="login-form" class="admin-form"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">Masuk</button></form></section>
+<p id="admin-status" class="notice" role="status"></p>
+<div id="dashboard" hidden>
+<div class="section-head"><div><span class="eyebrow">DASHBOARD</span><h2>Kelola studio</h2></div><button id="logout" class="outline">Keluar</button></div>
+<div class="admin-grid"><article class="panel"><span>Program aktif</span><strong id="count-courses">0</strong></article><article class="panel"><span>Pendaftaran baru</span><strong id="count-new">0</strong></article><article class="panel"><span>Total pendaftaran</span><strong id="count-bookings">0</strong></article></div>
+<section class="panel admin-block"><h3>Kelola program</h3>
+<form id="course-form" class="admin-form"><label>Nama program<input name="title" maxlength="80" required></label>
+<div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label><label>Level<input name="level" maxlength="60" value="Pemula – Lanjutan" required></label></div>
+<label>Deskripsi<textarea name="description" maxlength="600" required></textarea></label>
+<label><input type="checkbox" name="active" checked style="display:inline;width:auto"> Tampilkan di katalog</label>
+<button class="primary" type="submit">Simpan program</button> <button class="outline" id="cancel-edit" type="button" hidden>Batal edit</button></form>
+<div id="admin-courses"></div></section>
+<section class="panel admin-block"><h3>Pendaftaran masuk</h3><div id="admin-bookings"></div></section>
+</div></main><script type="module" src="admin.js"></script></body></html>

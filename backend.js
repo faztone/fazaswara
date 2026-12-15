@@ -1,0 +1,29 @@
+import { firebaseConfig } from './firebase-config.js';
+export const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.appId);
+let connection;
+export function connect() {
+  if (!configured) return Promise.reject(new Error('Konfigurasi Firebase belum diisi.'));
+  if (!connection) connection = (async () => {
+    const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
+    const [appSdk, authSdk, dbSdk] = await Promise.all([
+      import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+    ]);
+    const app = appSdk.initializeApp(firebaseConfig);
+    return { auth: authSdk.getAuth(app), db: dbSdk.getFirestore(app), authSdk, dbSdk };
+  })().catch(error => { connection = undefined; throw error; });
+  return connection;
+}
+export const sampleCourses = [
+  { id: 'piano', title: 'Les Piano', instrument: 'Piano', description: 'Belajar dasar piano, membaca notasi, akor, dan memainkan lagu favorit.', level: 'Pemula – Lanjutan', active: true },
+  { id: 'gitar', title: 'Les Gitar', instrument: 'Gitar', description: 'Pelajari posisi dasar, akor, strumming, dan cara mengiringi lagu.', level: 'Pemula – Lanjutan', active: true }
+];
+export function errorText(error) {
+  const messages = {
+    'permission-denied': 'Akses ditolak. Periksa izin admin dan Firestore Rules.',
+    'firestore/permission-denied': 'Akses ditolak. Periksa Firestore Rules.',
+    'auth/invalid-credential': 'Email atau kata sandi salah.',
+    'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.',
+    'auth/operation-not-allowed': 'Aktifkan Email/Password di Firebase Authentication.'
+  };
+  return messages[error.code] || error.message || 'Terjadi kesalahan. Coba lagi.';
+}

@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+    function validCourse(d) {
+      return d.keys().hasAll(['title','instrument','description','level','active']) &&
+        d.keys().hasOnly(['title','instrument','description','level','active']) &&
+        d.title is string && d.title.size() > 0 && d.title.size() <= 80 &&
+        d.instrument in ['Piano','Gitar'] &&
+        d.description is string && d.description.size() > 0 && d.description.size() <= 600 &&
+        d.level is string && d.level.size() > 0 && d.level.size() <= 60 && d.active is bool;
+    }
+    function validBooking(d) {
+      return d.keys().hasAll(['courseId','nama','kontak','metode','area','catatan','status','createdAt']) &&
+        d.keys().hasOnly(['courseId','nama','kontak','metode','area','catatan','status','createdAt']) &&
+        d.courseId is string && d.courseId.matches('^[A-Za-z0-9_-]{1,100}$') &&
+        get(/databases/$(database)/documents/courses/$(d.courseId)).data.active == true &&
+        d.nama is string && d.nama.size() > 0 && d.nama.size() <= 80 &&
+        d.kontak is string && d.kontak.matches('^[+0-9 ()-]{8,20}$') &&
+        d.metode in ['Online','Ke rumah'] &&
+        d.area is string && d.area.size() <= 120 &&
+        (d.metode != 'Ke rumah' || d.area.size() > 0) &&
+        d.catatan is string && d.catatan.size() <= 600 &&
+        d.status == 'new' && d.createdAt == request.time;
+    }
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    match /courses/{id} {
+      allow read: if true;
+      allow create, update: if admin() && validCourse(request.resource.data);
+      allow delete: if false;
+    }
+    match /bookings/{id} {
+      allow create: if validBooking(request.resource.data);
+      allow read: if admin();
+      allow update: if admin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        ((resource.data.status == 'new' && request.resource.data.status in ['processing','cancelled']) ||
+         (resource.data.status == 'processing' && request.resource.data.status in ['completed','cancelled']));
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

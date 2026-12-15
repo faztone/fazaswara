@@ -1,0 +1,9 @@
+{
+  "name": "fazaswara-music-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dev-server.mjs"
+  }
+}

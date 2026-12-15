@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8ff"><title>Faza Music Studio — Les Piano & Gitar</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="index.html"><span class="mark">♫</span><span>Faza <b>Music Studio</b><small>PRIVATE MUSIC LESSONS</small></span></a>
+<nav class="desktop-nav"><a href="#program">Program</a><a href="#metode">Metode</a><a href="#cara-daftar">Cara Daftar</a></nav>
+<button class="primary" data-book>Daftar Les ↗</button></div></header>
+<main class="wrap">
+<section class="hero"><div class="hero-copy"><span class="pill">♫ &nbsp; LES MUSIK PRIVAT</span><h1>Belajar musik lebih dekat.</h1><p>Les piano dan gitar online atau panggil guru ke rumah. Mulai dari dasar, lanjutkan sesuai tujuanmu.</p><div class="actions"><button class="primary" data-book>Daftar Sekarang ↗</button><a class="outline" href="#program">Lihat Program ↓</a></div></div><span class="hero-note">PIANO & GITAR</span></section>
+<section id="program" class="section"><div class="section-head"><div><span class="eyebrow">KATALOG KELAS</span><h2>Program les</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Cari program..." aria-label="Cari program"></label></div>
+<div class="filters" aria-label="Filter program"><button class="selected" data-filter="Semua">Semua</button><button data-filter="Piano">Piano</button><button data-filter="Gitar">Gitar</button></div>
+<div id="courses" class="course-grid"></div><p id="empty" hidden>Program tidak ditemukan.</p><p id="catalog-status" class="muted" role="status"></p></section>
+<section id="metode" class="section"><span class="eyebrow">PILIH CARA BELAJAR</span><h2>Metode kelas</h2><div class="method-grid"><article><span class="method-symbol">◉</span><h3>Online</h3><p>Belajar bersama guru melalui panggilan video.</p><button class="link-btn" data-mode="Online">Pilih online ↗</button></article><article><span class="method-symbol">⌂</span><h3>Guru ke rumah</h3><p>Ajukan kunjungan sesuai lokasi dan ketersediaan guru.</p><button class="link-btn" data-mode="Ke rumah">Ajukan kunjungan ↗</button></article></div></section>
+<section id="cara-daftar" class="section"><span class="eyebrow">PANDUAN</span><h2>Cara daftar</h2><div class="steps"><article><b>01</b><h3>Pilih program</h3><p>Pilih piano atau gitar.</p></article><article><b>02</b><h3>Isi pendaftaran</h3><p>Pilih metode dan isi data awal.</p></article><article><b>03</b><h3>Konfirmasi</h3><p>Admin menghubungi kamu untuk jadwal.</p></article></div></section>
+<section id="ulasan" class="section" hidden><span class="eyebrow">PENGALAMAN MURID</span><h2>Ulasan</h2>
+<div id="review-list" class="panel"></div>
+<form id="review-form" class="panel admin-form admin-block">
+<h3>Tulis ulasan</h3><label>Nama tampilan<input name="name" maxlength="60" required></label>
+<label>Rating<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+<label>Ulasan<textarea name="text" maxlength="500" required></textarea></label>
+<button class="primary">Kirim ulasan</button><p id="review-status" role="status"></p></form></section>
+</main><footer><div class="wrap footer-inner"><strong>Faza Music Studio</strong><a href="admin.html">Admin</a></div></footer>
+  <dialog id="booking">
+    <form id="booking-form">
+      <div class="dialog-head"><div><div class="eyebrow"><span class="line"></span> PENDAFTARAN</div><h2>Daftar les</h2></div><button type="button" class="close" aria-label="Tutup">x</button></div>
+      <p>Isi data awal untuk mengajukan kelas privat.</p>
+      <label>Nama<input name="nama" maxlength="80" required autocomplete="name" placeholder="Nama kamu"></label>
+      <label>Nomor WhatsApp<input name="kontak" type="tel" minlength="8" maxlength="20" required autocomplete="tel" placeholder="08…"></label>
+      <div class="form-row"><label>Program<select name="program"><option>Piano</option><option>Gitar</option></select></label>
+      <label>Metode<select name="metode"><option>Online</option><option>Ke rumah</option></select></label></div>
+      <label id="location-label" hidden>Area kunjungan<input name="area" maxlength="120" placeholder="Kota / kecamatan"></label>
+      <label>Catatan<textarea name="catatan" maxlength="600" rows="2" placeholder="Pengalaman atau jadwal yang diinginkan"></textarea></label>
+      <button class="primary" type="submit">Kirim pendaftaran ↗</button>
+      <div id="result" role="status" hidden><p id="result-text"></p><textarea id="message" rows="5" readonly aria-label="Pesan pendaftaran"></textarea><button type="button" id="copy" class="text-btn">Salin pesan</button><a id="whatsapp" class="text-btn" target="_blank" rel="noopener noreferrer" hidden>Buka WhatsApp ?</a></div>
+    </form>
+  </dialog>
+
+<script type="module" src="script.js"></script></body></html>
