@@ -105,9 +105,66 @@ function render() {
     });
   }
 }
+let authMode = 'login', registering = false;
+function authView(mode, user = null) {
+  authMode = mode;
+  $('#student-login').hidden = false;
+  $('#auth-tabs').hidden = Boolean(user);
+  $('#student-login-form').hidden = mode !== 'login';
+  $('#student-register-form').hidden = mode !== 'register';
+  $('#application-status').hidden = mode !== 'pending';
+  $('#auth-description').hidden = mode === 'pending';
+  $('#auth-description').textContent = user ? 'Lengkapi data pendaftaran murid.' :
+    mode === 'login' ? 'Masuk untuk melihat pembelajaranmu.' : 'Daftar untuk mengajukan kelas. Admin akan menentukan grade awalmu.';
+  document.querySelectorAll('[data-auth]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.auth === mode)));
+  const form = $('#student-register-form'), password = form.elements.password;
+  $('#register-password').hidden = Boolean(user);
+  password.required = !user;
+  form.elements.email.readOnly = Boolean(user);
+  if (user) form.elements.email.value = user.email || '';
+}
+document.querySelectorAll('[data-auth]').forEach(b => {
+  b.onclick = () => { status(''); authView(b.dataset.auth); };
+});
 function clear() {
   subscriptions.forEach(fn => fn()); subscriptions = []; profile = null; entries = []; library = [];
-  $('#student-dashboard').hidden = true; $('#student-login').hidden = false;
+  $('#student-dashboard').hidden = true; authView('login');
+}
+function watchUser(user) {
+  const current = ++generation; clear(); status('');
+  if (!user) return;
+  const { db, dbSdk:s } = services;
+  let profileLoaded = false, applicationLoaded = false, application = null, listening = false;
+  function showApplication() {
+    if (!profileLoaded || !applicationLoaded || profile) return;
+    if (!application) { authView('register',user); return; }
+    authView('pending',user);
+    $('#application-title').textContent = application.status === 'rejected' ? 'Pendaftaran belum disetujui' : 'Menunggu persetujuan';
+    $('#application-message').textContent = application.status === 'rejected'
+      ? 'Hubungi admin untuk informasi pendaftaran.' : 'Pendaftaran kamu sudah diterima. Dashboard tersedia setelah admin menyetujui dan menentukan grade awal.';
+  }
+  subscriptions.push(s.onSnapshot(s.doc(db,'students',user.uid), snap => {
+    if (current !== generation) return;
+    profileLoaded = true;
+    if (!snap.exists()) { profile = null; showApplication(); return; }
+    profile = snap.data();
+    if (!curriculum[profile.instrument]?.[profile.grade]) { status('Grade belum tersedia. Hubungi pengajar.'); return; }
+    $('#student-login').hidden = true; $('#student-dashboard').hidden = false; status(''); render();
+    if (listening) return;
+    listening = true;
+    subscriptions.push(s.onSnapshot(s.collection(db,'students',user.uid,'entries'), data => {
+      if (current !== generation) return;
+      entries = data.docs.map(d => ({...d.data(), id:d.id})); render();
+    }, e => status(errorText(e))));
+    subscriptions.push(s.onSnapshot(s.collection(db,'songLibrary'), data => {
+      if (current !== generation) return;
+      library = data.docs.map(d => d.data()); render();
+    }, e => status(errorText(e))));
+  }, e => status(errorText(e))));
+  subscriptions.push(s.onSnapshot(s.doc(db,'studentApplications',user.uid), snap => {
+    if (current !== generation) return;
+    applicationLoaded = true; application = snap.exists() ? snap.data() : null; showApplication();
+  }, e => status(errorText(e))));
 }
 $('#student-login-form').onsubmit = async e => {
   e.preventDefault(); if (!services) return;
@@ -117,29 +174,34 @@ $('#student-login-form').onsubmit = async e => {
     form.reset();
   } catch(error) { status(errorText(error)); } finally { b.disabled = false; }
 };
-$('#student-logout').onclick = async () => {
-  try { await services.authSdk.signOut(services.auth); } catch(e) { status(errorText(e)); }
+$('#student-register-form').onsubmit = async e => {
+  e.preventDefault(); if (!services) return;
+  const form = e.currentTarget, b = form.querySelector('button'), f = form.elements;
+  const name = f.name.value.trim(), email = f.email.value.trim(), instrument = f.instrument.value;
+  if (!name) { status('Nama wajib diisi.'); return; }
+  registering = true; b.disabled = true; status('');
+  let failure;
+  try {
+    const { auth, authSdk:a, db, dbSdk:s } = services;
+    let user = auth.currentUser;
+    if (!user) user = (await a.createUserWithEmailAndPassword(auth,email,f.password.value)).user;
+    await s.setDoc(s.doc(db,'studentApplications',user.uid), {
+      name, email:user.email, instrument, status:'pending', createdAt:s.serverTimestamp()
+    });
+    form.reset();
+  } catch(error) { failure = error; }
+  finally {
+    registering = false; b.disabled = false;
+    watchUser(services.auth.currentUser);
+    if (failure) status(errorText(failure));
+  }
 };
+async function signOut() {
+  try { await services.authSdk.signOut(services.auth); } catch(e) { status(errorText(e)); }
+}
+$('#student-logout').onclick = signOut;
+$('#application-logout').onclick = signOut;
 connect().then(svc => {
   services = svc;
-  const { auth, authSdk: a, db, dbSdk: s } = svc;
-  a.onAuthStateChanged(auth, user => {
-    const current = ++generation; clear(); status('');
-    if (!user) return;
-    subscriptions.push(s.onSnapshot(s.doc(db,'students',user.uid), snap => {
-      if (current !== generation) return;
-      if (!snap.exists()) { status('Akun belum terdaftar sebagai murid. Hubungi pengajar.'); return; }
-      profile = snap.data();
-      if (!curriculum[profile.instrument]?.[profile.grade]) { status('Grade belum tersedia. Hubungi pengajar.'); return; }
-      $('#student-login').hidden = true; $('#student-dashboard').hidden = false; status(''); render();
-    }, e => status(errorText(e))));
-    subscriptions.push(s.onSnapshot(s.collection(db,'students',user.uid,'entries'), snap => {
-      if (current !== generation) return;
-      entries = snap.docs.map(d => ({...d.data(), id:d.id})); render();
-    }, e => status(errorText(e))));
-    subscriptions.push(s.onSnapshot(s.collection(db,'songLibrary'), snap => {
-      if (current !== generation) return;
-      library = snap.docs.map(d => d.data()); render();
-    }, e => status(errorText(e))));
-  });
+  svc.authSdk.onAuthStateChanged(svc.auth, user => { if (!registering) watchUser(user); });
 }).catch(e => status(errorText(e)));
