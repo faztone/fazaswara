@@ -1,0 +1,72 @@
+/* Public website */
+.studio-site {
+  --bg:#f7f3ed; --paper:#fff; --ink:#292e39; --muted:#60636d;
+  --blue:#e62e36; --line:#e4ded6; --soft:#fde8e7;
+  background:var(--bg); color:var(--ink);
+  font-family: "Segoe UI",system-ui,-apple-system,sans-serif;
+}
+.studio-site .utility-bar {background:#292e39;color:#fff;font-size:12px}
+.utility-bar .wrap {display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.utility-bar a {font-weight:650}
+.studio-site .site-header {background:#fffdf9;backdrop-filter:none;border-color:var(--line)}
+.studio-site .header-inner {min-height:68px}
+.studio-site .brand {font-size:23px;font-weight:800;letter-spacing:-1.2px}
+.studio-site .brand small {font-size:9px;letter-spacing:1.4px}
+.studio-site .mark {background:var(--blue);border-radius:50%;width:40px;height:40px}
+.studio-site .primary,.studio-site .outline {border-radius:100px}
+.studio-site .primary:hover {background:#c51f28}
+.studio-site main.wrap {width:100%;max-width:none}
+.studio-site .hero {
+  margin:0;min-height:0;display:flex;justify-content:center;text-align:center;
+  border:0;border-radius:0;background:var(--bg);overflow:hidden;
+}
+.studio-site .hero:before {
+  z-index:-1;background:radial-gradient(ellipse at 4% 18%,#f1dfd9 0,transparent 24%),
+    radial-gradient(ellipse at 96% 85%,#f5e2d9 0,transparent 22%);
+}
+.studio-site .hero-copy {max-width:850px;padding:65px 20px 42px;width:100%;position:relative;z-index:1}
+.hero-kicker {font-size:12px;letter-spacing:2px;font-weight:750;color:var(--blue)}
+.studio-site .hero h1 {font-size:clamp(44px,6.4vw,88px);line-height:1.02;letter-spacing:-.065em;margin:28px 0 20px}
+.studio-site .hero h1 em {font-style:normal;color:var(--blue)}
+.studio-site .hero p {max-width:580px;margin:0 auto 26px;font-size:clamp(16px,1.7vw,21px);line-height:1.65;color:var(--muted)}
+.hero-search {
+  display:flex;align-items:center;gap:12px;max-width:570px;margin:0 auto 14px;
+  background:white;border:1px solid var(--line);border-radius:18px;padding:10px 12px 10px 18px;
+  box-shadow:0 6px 16px #30282012;text-align:left;
+}
+.hero-search span {font-size:25px;color:var(--blue);line-height:1}
+.hero-search input {flex:1;width:0;min-width:0;border:0;background:transparent;color:var(--ink);padding:10px 0}
+.hero-search button {border:0;border-radius:50%;width:38px;height:38px;color:white;background:var(--blue);font-size:21px}
+.studio-site .hero-actions {justify-content:center;gap:8px}
+.studio-site .hero-actions .outline {padding:8px 15px;background:#fff;font-size:13px;color:var(--ink);border-color:var(--line)}
+.studio-site .hero-actions .outline:hover {border-color:var(--blue);color:var(--blue)}
+.hero-cta {display:flex;justify-content:center;align-items:center;gap:12px;margin-top:20px}
+.hero-cta span {font-size:12px;color:var(--muted)}
+.hero-decoration {position:absolute;right:7%;top:13%;border-radius:50%;background:var(--blue);color:white;width:64px;height:64px;display:grid;place-items:center;font-size:31px;transform:rotate(12deg);opacity:.9}
+.studio-site .section {width:min(1180px,calc(100% - 64px));margin:auto;padding:40px 0 12px}
+.studio-site #program {border-top:1px solid var(--line)}
+.studio-site .eyebrow {color:var(--blue)}
+.studio-site h2 {font-weight:800;letter-spacing:-.05em}
+.studio-site .search,.studio-site .course-card,.studio-site .method-grid article,.studio-site .steps article {background:#fff;border-color:var(--line)}
+.studio-site .search {border-radius:100px}
+.studio-site .filters button.selected {background:var(--soft);border-color:#efb0ad;color:#b82028}
+.studio-site .course-card {border-radius:20px;box-shadow:0 3px 12px #3028200c}
+.studio-site .course-image {height:clamp(160px,20vw,260px)}
+.studio-site .course-body {padding:20px}
+.studio-site .course-body .link-btn {color:var(--blue)}
+.studio-site .method-symbol,.studio-site .steps b {color:var(--blue)}
+.studio-site footer {background:#292e39;color:#fff;border:0}
+.studio-site .footer-inner {color:#fff}
+@media(max-width:760px) {
+  .studio-site .header-inner {min-height:60px}
+  .studio-site .brand {font-size:17px;letter-spacing:-.7px}
+  .studio-site .mark {width:34px;height:34px}
+  .studio-site .hero-copy {padding:44px 16px 28px;max-width:100%}
+  .studio-site .hero h1 {font-size:clamp(42px,11vw,64px);margin:20px 0 14px}
+  .studio-site .hero p {font-size:16px;margin-bottom:20px}
+  .hero-decoration {display:none}
+  .hero-search {padding:7px 10px 7px 14px;border-radius:14px}
+  .studio-site .hero-actions .outline {padding:7px 11px}
+  .studio-site .section {width:calc(100% - 28px);padding-top:28px}
+  .studio-site .course-body {padding:15px}
+}
