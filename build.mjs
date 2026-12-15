@@ -1,7 +1,7 @@
 import { mkdir, copyFile, readFile, writeFile, access } from 'node:fs/promises';
 import { adminPages } from './admin-nav.js';
 await mkdir('dist', { recursive: true });
-for (const file of ['index.html','admin.html','styles.css','studio.css','brand.css','experience.css','icons.js','home-ui.js','admin-ui.css','admin-nav.js','student.html','student.css','student.js','student-registration.js','approve-student.js','curriculum.js','learning-admin.js','script.js','admin.js','backend.js','firebase-config.js']) {
+for (const file of ['index.html','admin.html','styles.css','studio.css','brand.css','experience.css','icons.js','home-ui.js','admin-ui.css','admin-nav.js','student.html','student.css','student.js','student-registration.js','student-profile.js','approve-student.js','curriculum.js','learning-admin.js','script.js','admin.js','backend.js','firebase-config.js']) {
   await copyFile(file, 'dist/' + file);
 }
 const adminPage = await readFile('admin.html', 'utf8');

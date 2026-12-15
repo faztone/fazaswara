@@ -2,6 +2,7 @@ import { connect, errorText } from './backend.js';
 import { curriculum, songs, challengeIds, gradeNames } from './curriculum.js';
 import { icon, hydrateIcons } from './icons.js';
 import { ensureStudentApplication } from './student-registration.js';
+import { normalizeStudentProfile } from './student-profile.js';
 hydrateIcons();
 const $ = s => document.querySelector(s);
 const menus = ['My Learning','My Grade','Skill Challenges','Progress Tracker','Song Library','Practice Assignment','Lesson Schedule','Teacher Feedback','Assessment','Certificate'];
@@ -243,12 +244,12 @@ function watchUser(user) {
   if (!user) return;
   signedOutMode = 'login';
   const { db, dbSdk:s } = services;
-  let profileLoaded = false, applicationLoaded = false, application = null, listening = false;
+  let profileLoaded = false, applicationLoaded = false, application = null, listening = false, invalidProfile = false;
   let profileFromCache = true, applicationFromCache = true, attempted = false, appUnsub;
   const retry = $('#retry-application');
   retry.hidden = true;
   function showApplication() {
-    if (!profileLoaded || !applicationLoaded || profile) return;
+    if (!profileLoaded || !applicationLoaded || profile || invalidProfile) return;
     authView('pending',user);
     if (!application) {
       $('#application-title').textContent = 'Menyiapkan permohonan';
@@ -291,11 +292,18 @@ function watchUser(user) {
   subscriptions.push(s.onSnapshot(s.doc(db,'students',user.uid), { includeMetadataChanges:true }, snap => {
     if (current !== generation) return;
     profileLoaded = true; profileFromCache = snap.metadata.fromCache || snap.metadata.hasPendingWrites;
-    if (!snap.exists()) { profile = null; showApplication(); return; }
-    profile = snap.data();
+    if (!snap.exists()) { profile = null; invalidProfile = false; showApplication(); return; }
+    profile = normalizeStudentProfile(snap.data());
     if (appUnsub) { appUnsub(); appUnsub = null; }
     retry.hidden = true;
-    if (!curriculum[profile.instrument]?.[profile.grade]) { status('Grade belum tersedia. Hubungi pengajar.'); return; }
+    if (!profile || !curriculum[profile.instrument]?.[profile.grade]) {
+      invalidProfile = true;
+      authView('pending',user);
+      $('#application-title').textContent = 'Profil belajar perlu diperiksa';
+      $('#application-message').textContent = 'Login berhasil. Minta admin memeriksa instrumen dan grade di Data murid.';
+      return;
+    }
+    invalidProfile = false;
     $('#student-login').hidden = true; $('#student-dashboard').hidden = false; status(''); render();
     if (listening) return;
     listening = true;

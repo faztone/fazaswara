@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict';
 import './registration.test.mjs';
+import { normalizeStudentProfile, normalizeGrade } from './student-profile.js';
 import { access, readFile } from 'node:fs/promises';
 import { adminPages } from './admin-nav.js';
 import { curriculum, challengeIds, criteria, gradeNames } from './curriculum.js';
 assert.equal(gradeNames.length, 6);
 assert.equal(challengeIds.length, 40);
 assert.equal(new Set(challengeIds).size, 40);
+assert.equal(normalizeStudentProfile({ instrument:' Guitar ', grade:'Grade 2' }).instrument, 'Gitar');
+assert.equal(normalizeStudentProfile({ instrument:'gitar', grade:'0' }).grade, 0);
+assert.equal(normalizeStudentProfile({ instrument:'Piano', grade:5 }).grade, 5);
+assert.equal(normalizeStudentProfile({ instrument:'Unknown', grade:0 }), null);
+assert.equal(normalizeGrade('Grade 6'), null);
+assert.equal(normalizeGrade(null), null);
 assert.equal(criteria.reduce((total, [,weight]) => total + weight, 0), 100);
 for (const instrument of ['Piano','Gitar']) {
   const grades = curriculum[instrument];
@@ -19,7 +26,7 @@ for (const instrument of ['Piano','Gitar']) {
     }
   }
 }
-for (const path of ['dist/index.html','dist/admin/index.html','dist/student/index.html',
+for (const path of ['dist/index.html','dist/admin/index.html','dist/student/index.html','dist/student-profile.js',
   'dist/student.js','dist/learning-admin.js','dist/studio.css']) await access(path);
 const adminTemplate = await readFile('admin.html','utf8');
 for (const [key, page] of Object.entries(adminPages)) {

@@ -2,6 +2,7 @@ import { connect, errorText } from './backend.js';
 import { criteria } from './curriculum.js';
 import { showAdminPage } from './admin-nav.js';
 import { approveStudent, rejectStudent } from './approve-student.js';
+import { normalizeInstrument, normalizeGrade } from './student-profile.js';
 const $ = s => document.querySelector(s);
 let svc, students = [], unsub, entriesUnsub, songUnsub, applicationsUnsub, generation = 0;
 const say = msg => { $('#learning-status').textContent = msg; };
@@ -23,6 +24,33 @@ function option(value, label) {
   const o = document.createElement('option'); o.value = value; o.textContent = label; return o;
 }
 function selected() { return $('#student-select').value; }
+function profileEditor(student) {
+  const details = node('details','','form-panel'), summary = node('summary','Periksa profil');
+  const form = node('form','','admin-form');
+  const instrument = document.createElement('select'), grade = document.createElement('select');
+  instrument.required = grade.required = true;
+  instrument.append(option('','Pilih instrumen'),option('Piano','Piano'),option('Gitar','Gitar'));
+  instrument.value = normalizeInstrument(student.instrument) || '';
+  grade.append(option('','Pilih grade'));
+  for (let i = 0; i <= 5; i++) grade.append(option(String(i),'Grade ' + i));
+  const currentGrade = normalizeGrade(student.grade);
+  grade.value = currentGrade === null ? '' : String(currentGrade);
+  const instrumentLabel = node('label','Instrumen'), gradeLabel = node('label','Grade');
+  instrumentLabel.append(instrument); gradeLabel.append(grade);
+  const save = node('button','Simpan profil','primary'); save.type = 'submit';
+  form.append(instrumentLabel,gradeLabel,node('p','Progres yang sudah tercatat tetap disimpan.'),save);
+  form.onsubmit = async e => {
+    e.preventDefault(); if (!svc || !instrument.value || grade.value === '') return;
+    save.disabled = true;
+    try {
+      const { db, dbSdk:s } = svc;
+      await s.updateDoc(s.doc(db,'students',student.id), { instrument:instrument.value, grade:Number(grade.value) });
+      say('Profil murid disimpan.');
+    } catch (error) { say(errorText(error)); }
+    finally { save.disabled = false; }
+  };
+  details.append(summary,form); return details;
+}
 function renderStudents() {
   const select = $('#student-select'), previous = select.value;
   select.replaceChildren(option('','Pilih murid'), ...students.map(p => option(p.id,p.name + ' · ' + p.instrument + ' · Grade ' + p.grade)));
@@ -36,7 +64,8 @@ function renderStudents() {
     info.append(node('strong',p.name), node('p',p.instrument + ' · Grade ' + p.grade));
     const button = node('button','Kelola pembelajaran','outline'); button.type = 'button';
     button.onclick = () => { select.value = p.id; watchEntries(); showAdminPage('learning'); };
-    row.append(info,button); root.append(row);
+    const actions = node('div','','student-record-actions');
+    actions.append(button,profileEditor(p)); row.append(info,actions); root.append(row);
   });
 }
 function node(tag, text, cls) {
@@ -170,7 +199,7 @@ connect().then(services => {
       const role = await s.getDoc(s.doc(db,'admins',user.uid));
       if (current !== generation || !role.exists() || role.data().enabled !== true) return;
       unsub = s.onSnapshot(s.collection(db,'students'), snap => {
-        students = snap.docs.map(d => ({...d.data(),id:d.id})).sort((a,b) => a.name.localeCompare(b.name));
+        students = snap.docs.map(d => ({...d.data(),id:d.id})).sort((a,b) => String(a.name || a.email || '').localeCompare(String(b.name || b.email || '')));
         renderStudents();
       }, e => say(errorText(e)));
       applicationsUnsub = s.onSnapshot(s.query(s.collection(db,'studentApplications'),s.where('status','==','pending')),
