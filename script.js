@@ -2,7 +2,7 @@ import { configured, connect, sampleCourses, errorText } from './backend.js';
 import { supabaseConfig } from './firebase-config.js';
 const $ = s => document.querySelector(s);
 const dialog = $('#booking'), form = $('#booking-form');
-let courses = [...sampleCourses], filter = 'Semua';
+let courses = configured ? [] : [...sampleCourses], filter = 'Semua';
 const make = (tag, text, cls) => {
   const el = document.createElement(tag);
   if (text) el.textContent = text;
@@ -70,11 +70,20 @@ form.addEventListener('submit', async event => {
   const submit = form.querySelector('[type=submit]');
   const data = new FormData(form);
   const course = courses.find(c => c.id === data.get('program') && c.active);
-  if (!course) return;
+  if (!course) {
+    $('#result').hidden = false;
+    $('#result-text').textContent = 'Program belum tersedia. Muat ulang halaman dan coba lagi.';
+    return;
+  }
   const booking = { courseId: course.id, nama: data.get('nama').trim(), kontak: data.get('kontak').trim(),
     metode: data.get('metode'), area: data.get('metode') === 'Ke rumah' ? data.get('area').trim() : '',
     catatan: data.get('catatan').trim() };
   if (!booking.nama || !booking.kontak || (booking.metode === 'Ke rumah' && !booking.area)) return;
+  if (!/^[+0-9 ()-]{8,20}$/.test(booking.kontak) || booking.kontak.replace(/\D/g, '').length < 8) {
+    $('#result').hidden = false;
+    $('#result-text').textContent = 'Masukkan nomor WhatsApp yang valid, misalnya 081234567890.';
+    return;
+  }
   submit.disabled = true;
   $('#result').hidden = false;
   $('#message').hidden = true; $('#copy').hidden = true; $('#whatsapp').hidden = true;
@@ -106,7 +115,7 @@ if (configured) {
   connect().then(async ({ db, dbSdk: s }) => {
     s.onSnapshot(s.collection(db, 'courses'), snapshot => {
       courses = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
-      $('#catalog-status').textContent = courses.length ? '' : 'Katalog belum diisi admin.';
+      $('#catalog-status').textContent = courses.some(c => c.active) ? '' : 'Belum ada program aktif. Admin perlu menambahkan program di dashboard.';
       render();
     }, error => { courses = []; render(); $('#catalog-status').textContent = errorText(error); });
   }).catch(error => { courses = []; render(); $('#catalog-status').textContent = errorText(error); });
