@@ -19,7 +19,8 @@ function render() {
     && (c.title + ' ' + c.instrument + ' ' + c.description).toLowerCase().includes(query));
   visible.forEach(c => {
     const card = make('article', '', 'course-card');
-    const art = make('div', '', 'course-image ' + (c.instrument === 'Gitar' ? 'gitar' : 'piano'));
+    const artType = c.instrument === 'Gitar' ? 'gitar' : c.instrument === 'Music Technology' ? 'technology' : 'piano';
+    const art = make('div', '', 'course-image ' + artType);
     art.append(make('span', c.instrument, 'chip'));
     const body = make('div', '', 'course-body');
     body.append(make('h3', c.title), make('p', c.description));
