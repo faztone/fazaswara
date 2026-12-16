@@ -6,7 +6,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/fazaswara-mark.svg">
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio.css?v=2">
   <link rel="stylesheet" href="brand.css?v=1"><link rel="stylesheet" href="experience.css?v=1">
-  <link rel="stylesheet" href="/school.css">
+  <link rel="stylesheet" href="/school.css"><link rel="stylesheet" href="/hero-slider.css?v=1">
 </head>
 <body class="studio-site experience-home">
 <header class="experience-header">
@@ -24,20 +24,63 @@
   </div>
 </header>
 <main class="home-main">
-  <section class="concert-hero">
-    <div class="hero-image" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <div class="hero-copy-new">
-        <span class="section-kicker"><i></i> PRIVATE MUSIC STUDIO</span>
-        <h1>Your Musical Journey<br><em>Starts Here.</em></h1>
-        <p>Discover your musical potential with personalized lessons, structured learning, and an exclusive offer for new FAZASWARA students.</p>
-        <div class="hero-buttons">
-          <a class="experience-button gold-button" href="/enroll/" data-icon="arrow">Start Learning</a>
-          <a class="hero-outline" href="/trial/" data-icon="calendar">Book a Free Trial</a>
+  <section class="concert-hero hero-carousel" aria-roledescription="carousel" aria-label="Program FAZASWARA">
+    <div class="hero-slides">
+    <article class="hero-slide hero-slide-piano" id="hero-slide-1" role="group" aria-roledescription="slide" aria-label="1 dari 3, Piano">
+      <div class="hero-image" role="img" aria-label="Faza bermain piano"><span class="hero-photo-credit">Faza · Piano</span></div>
+      <div class="hero-inner">
+        <div class="hero-copy-new">
+          <span class="section-kicker"><i></i> PIANO · PRIVATE MUSIC STUDIO</span>
+          <h1>Your Musical Journey<br><em>Starts Here.</em></h1>
+          <p>Discover your musical potential with personalized lessons, structured learning, and an exclusive offer for new FAZASWARA students.</p>
+          <div class="hero-buttons">
+            <a class="experience-button gold-button" href="/enroll/?program=piano" data-icon="arrow">Start Learning</a>
+            <a class="hero-outline" href="/trial/" data-icon="calendar">Book a Free Trial</a>
+          </div>
         </div>
       </div>
-      <div class="hero-caption"><span class="caption-line"></span><span>PIANO &amp; GUITAR</span></div>
+    </article>
+    <article class="hero-slide hero-slide-guitar" id="hero-slide-2" role="group" aria-roledescription="slide" aria-label="2 dari 3, Gitar" hidden>
+      <div class="hero-image" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy-new">
+          <span class="section-kicker"><i></i> GITAR · PRIVATE MUSIC STUDIO</span>
+          <h2>Find Your Guitar<br><em>Sound.</em></h2>
+          <p>Explore chords, rhythm, and improvisation through private guitar lessons shaped around your goals.</p>
+          <div class="hero-buttons">
+            <a class="experience-button gold-button" href="/enroll/?program=guitar" data-icon="arrow">Start Learning</a>
+            <a class="hero-outline" href="/trial/" data-icon="calendar">Book a Free Trial</a>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article class="hero-slide hero-slide-technology" id="hero-slide-3" role="group" aria-roledescription="slide" aria-label="3 dari 3, Music Technology" hidden>
+      <div class="hero-image" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy-new">
+          <span class="section-kicker"><i></i> MUSIC TECHNOLOGY · PRIVATE MUSIC STUDIO</span>
+          <h2>Create with Music<br><em>Technology.</em></h2>
+          <p>Learn recording, MIDI, music production, and the tools to turn your ideas into a finished sound.</p>
+          <div class="hero-buttons">
+            <a class="experience-button gold-button" href="/enroll/?program=technology" data-icon="arrow">Start Learning</a>
+            <a class="hero-outline" href="/trial/" data-icon="calendar">Book a Free Trial</a>
+          </div>
+        </div>
+      </div>
+    </article>
     </div>
+    <div class="hero-controls" aria-label="Kontrol slide">
+      <div class="hero-tabs">
+        <button type="button" data-hero-to="0" aria-controls="hero-slide-1" aria-pressed="true">Piano</button>
+        <button type="button" data-hero-to="1" aria-controls="hero-slide-2" aria-pressed="false">Gitar</button>
+        <button type="button" data-hero-to="2" aria-controls="hero-slide-3" aria-pressed="false">Music Technology</button>
+      </div>
+      <div class="hero-arrows">
+        <button type="button" data-hero-prev aria-label="Slide sebelumnya">‹</button>
+        <button type="button" data-hero-next aria-label="Slide berikutnya">›</button>
+      </div>
+    </div>
+    <span class="hero-sr" data-hero-status aria-live="polite"></span>
   </section>
   <section class="home-section school" id="pricing">
     <span class="section-kicker">New Student Offer</span><h2>Programs &amp; Pricing</h2>
@@ -96,7 +139,7 @@
       <p>Isi data awal untuk mengajukan kelas privat.</p>
       <label>Nama<input name="nama" maxlength="80" required autocomplete="name" placeholder="Nama kamu"></label>
       <label>Nomor WhatsApp<input name="kontak" type="tel" minlength="8" maxlength="20" required autocomplete="tel" placeholder="08…"></label>
-      <div class="form-row"><label>Program<select name="program"><option>Piano</option><option>Gitar</option></select></label>
+      <div class="form-row"><label>Program<select name="program"><option>Piano</option><option>Gitar</option><option>Music Technology</option></select></label>
       <label>Metode<select name="metode"><option>Online</option><option>Ke rumah</option></select></label></div>
       <label id="location-label" hidden>Area kunjungan<input name="area" maxlength="120" placeholder="Kota / kecamatan"></label>
       <label>Catatan<textarea name="catatan" maxlength="600" rows="2" placeholder="Pengalaman atau jadwal yang diinginkan"></textarea></label>
@@ -108,4 +151,5 @@
 
 <script type="module" src="script.js?v=51"></script>
 <script type="module" src="/school-public.js"></script>
+<script type="module" src="/hero-slider.js?v=1"></script>
 </body></html>
