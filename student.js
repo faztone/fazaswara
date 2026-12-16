@@ -5,13 +5,14 @@ import { ensureStudentApplication } from './student-registration.js';
 import { normalizeStudentProfile } from './student-profile.js';
 hydrateIcons();
 const $ = s => document.querySelector(s);
-const menus = ['My Learning','My Grade','Skill Challenges','Progress Tracker','Song Library','Practice Assignment','Lesson Schedule','Teacher Feedback','Assessment','Certificate'];
-const types = { 'Practice Assignment':'assignment', 'Lesson Schedule':'schedule', 'Teacher Feedback':'feedback', Assessment:'assessment', Certificate:'certificate' };
+const menus = ['My Learning','My Grade','Skill Challenges','Progress Tracker','Learning Materials','Song Library','Practice Assignment','Lesson Schedule','Teacher Feedback','Assessment','Certificate'];
+const types = { 'Learning Materials':'material', 'Practice Assignment':'assignment', 'Lesson Schedule':'schedule', 'Teacher Feedback':'feedback', Assessment:'assessment', Certificate:'certificate' };
 const menuMeta = {
   'My Learning':['Ringkasan belajar','grid','Ruang belajar'],
   'My Grade':['Grade saya','award'],
   'Skill Challenges':['Kompetensi','checklist'],
   'Progress Tracker':['Progres','chart'],
+  'Learning Materials':['Materi belajar','book','Materi & aktivitas'],
   'Song Library':['Perpustakaan lagu','music','Materi & aktivitas'],
   'Practice Assignment':['Tugas latihan','clipboard'],
   'Lesson Schedule':['Jadwal les','calendar'],
@@ -21,7 +22,7 @@ const menuMeta = {
 };
 const studentRoutes = {
   'My Learning':'ringkasan', 'My Grade':'grade', 'Skill Challenges':'kompetensi',
-  'Progress Tracker':'progres', 'Song Library':'lagu', 'Practice Assignment':'tugas',
+  'Progress Tracker':'progres', 'Learning Materials':'materi', 'Song Library':'lagu', 'Practice Assignment':'tugas',
   'Lesson Schedule':'jadwal', 'Teacher Feedback':'feedback', Assessment:'ujian', Certificate:'sertifikat'
 };
 function pageFromHash() {
@@ -29,6 +30,7 @@ function pageFromHash() {
 }
 let services, profile, entries = [], library = [], active = menus[0], subscriptions = [], generation = 0;
 let libraryLoaded = false, libraryLoading = false, libraryError = '';
+let moduleProgressCache = {}, moduleProgressLoading = new Set(), submissionCache = {}, submissionLoading = new Set();
 active = pageFromHash();
 window.addEventListener('popstate', () => {
   active = pageFromHash(); if (profile) render();
@@ -47,6 +49,33 @@ function status(message) {
   $('#student-status').textContent = message;
   $('#student-status').hidden = !message;
 }
+function readModuleProgress(module) {
+  const id=module.schoolId;if(!id||moduleProgressCache[id]||moduleProgressLoading.has(id)||!services)return;
+  moduleProgressLoading.add(id);
+  const {db,dbSdk:s}=services;
+  s.getDoc(s.doc(db,'moduleProgress',id)).then(snap=>{
+    moduleProgressCache[id]=snap.exists()?snap.data():{completed:[]};
+  }).catch(error=>{moduleProgressCache[id]={completed:[]};status(errorText(error))}).finally(()=>{
+    moduleProgressLoading.delete(id);if(profile&&['Skill Challenges','Progress Tracker','My Learning'].includes(active))render();
+  });
+}
+function downloadBytes(file,name) {
+  const bytes=file?.toUint8Array?file.toUint8Array():file;
+  if(!bytes)throw new Error('File belum tersedia.');
+  const url=URL.createObjectURL(new Blob([bytes]));const a=document.createElement('a');a.href=url;a.download=name||'materi';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function downloadSchoolFile(entry) {
+  const {db,dbSdk:s}=services;
+  const snap=await s.getDoc(s.doc(db,entry.schoolCollection,entry.schoolId));
+  if(!snap.exists())throw new Error('File tidak ditemukan.');downloadBytes(snap.data().bytes,snap.data().name);
+}
+function loadSubmissionStatus(entry) {
+  const id=entry.schoolId;if(!id||Object.hasOwn(submissionCache,id)||submissionLoading.has(id))return;
+  submissionLoading.add(id);const {db,dbSdk:s}=services;
+  s.getDoc(s.doc(db,'submissions',id)).then(snap=>{submissionCache[id]=snap.exists()?snap.data():null;})
+    .catch(error=>{submissionCache[id]=null;status(errorText(error));})
+    .finally(()=>{submissionLoading.delete(id);if(profile&&active==='Practice Assignment')render()});
+}
 function stat(label, value) {
   const n = el('div', undefined, 'student-stat');
   n.append(el('span', label), el('strong', value)); return n;
@@ -60,22 +89,22 @@ function shortcut(name, label, cls = 'student-action') {
   const b = el('button',label,cls); b.type = 'button'; b.append(icon('arrow',17));
   b.onclick = () => navigateStudent(name); return b;
 }
-function overview(root, grade, percent, challenges, completed, hasCurriculum) {
+function overview(root, grade, percent, challenges, completed, hasCurriculum, completedCount, totalChallenges, nextChallenge, hasSchoolModules) {
   const hero = el('div',undefined,'learning-hero');
   const copy = el('div',undefined,'learning-hero-copy');
   copy.append(el('span','PROGRAM AKTIF','learning-kicker'), el('h2',profile.instrument + ' · Grade ' + grade),
-    el('p',hasCurriculum ? (gradeNames[grade] + ' · ' + completed.length + ' dari ' + challengeIds.length + ' kompetensi selesai.') : 'Pengajar akan mengatur target dan materi Music Technology untukmu.'));
+    el('p',hasCurriculum ? ((gradeNames[grade] || 'Pembelajaran terarah') + ' · ' + completedCount + ' dari ' + totalChallenges + ' kompetensi selesai.') : 'Pengajar akan mengatur target dan materi Music Technology untukmu.'));
   copy.append(shortcut('Skill Challenges','Lanjutkan latihan','learning-cta'));
   const ring = el('div',undefined,'progress-ring'); ring.style.setProperty('--progress',percent + '%');
   ring.setAttribute('role','progressbar'); ring.setAttribute('aria-label','Progres kompetensi');
   ring.setAttribute('aria-valuenow',String(percent));
   ring.append(el('strong',hasCurriculum ? percent + '%' : '—'),el('span',hasCurriculum ? 'Progres' : 'Target belajar'));
   hero.append(copy,ring); root.append(hero);
-  const nextIndex = challengeIds.findIndex(id => !completed.includes(id));
+  const nextIndex = nextChallenge ? 0 : (hasSchoolModules ? -1 : challengeIds.findIndex(id => !completed.includes(id)));
   const grid = el('div',undefined,'learning-grid');
   const next = el('article',undefined,'learning-card'); next.append(icon('checklist',22),el('span','LATIHAN BERIKUTNYA','learning-label'));
-  next.append(el('h3',nextIndex < 0 ? 'Semua kompetensi dicentang' : challenges[nextIndex]?.skill || 'Kompetensi'),
-    el('p',nextIndex < 0 ? 'Hubungi pengajar untuk penilaian grade.' : challenges[nextIndex]?.module || ''));
+  next.append(el('h3',nextChallenge?.skill || (nextIndex < 0 ? 'Semua kompetensi dicentang' : challenges[nextIndex]?.skill || 'Kompetensi')),
+    el('p',nextChallenge?.module || (nextIndex < 0 ? 'Hubungi pengajar untuk penilaian grade.' : challenges[nextIndex]?.module || '')));
   next.append(shortcut('Skill Challenges','Buka kompetensi'));
   const schedule = entries.filter(e => e.type === 'schedule').sort((a,b) => (a.date || '').localeCompare(b.date || ''));
   const today = new Date().toLocaleDateString('sv-SE');
@@ -94,10 +123,18 @@ function render() {
   if (active === 'Song Library' && !libraryLoaded && !libraryLoading && !libraryError) loadLibrary();
   const root = $('#student-content'); root.replaceChildren();
   const grade = profile.grade, completed = profile.completed || [];
-  const hasCurriculum = Boolean(curriculum[profile.instrument]?.[grade]);
   const skills = curriculum[profile.instrument]?.[grade] || [];
-  const challenges = skills.flatMap(module => module.skills.map(skill => ({ module:module.title, skill })));
-  const percent = hasCurriculum ? Math.round(completed.length / challengeIds.length * 100) : 0;
+  const localChallenges = skills.flatMap(module => module.skills.map(skill => ({ module:module.title, skill })));
+  const modules = entries.filter(item => item.type === 'curriculum');
+  modules.forEach(readModuleProgress);
+  const moduleSkills = modules.flatMap(module => (module.skills||[]).map(skill=>({module:module.title,skill,record:module})));
+  const linkedCompleted = moduleSkills.filter(item=>moduleProgressCache[item.record.schoolId]?.completed?.includes(item.skill)).length;
+  const totalChallenges = moduleSkills.length || challengeIds.length;
+  const completedCount = moduleSkills.length ? linkedCompleted : completed.length;
+  const challenges = moduleSkills.length ? moduleSkills : localChallenges;
+  const nextChallenge = moduleSkills.find(item=>!moduleProgressCache[item.record.schoolId]?.completed?.includes(item.skill));
+  const hasCurriculum = Boolean(moduleSkills.length || curriculum[profile.instrument]?.[grade]);
+  const percent = hasCurriculum && totalChallenges ? Math.round(completedCount / totalChallenges * 100) : 0;
   $('#welcome-name').textContent = 'Halo, ' + profile.name;
   $('#welcome-program').textContent = 'Les ' + profile.instrument + ' · Grade ' + grade;
   $('#student-nav').replaceChildren();
@@ -113,7 +150,7 @@ function render() {
     $('#student-nav').append(b);
   });
   if (active === 'My Learning') {
-    overview(root,grade,percent,challenges,completed,hasCurriculum);
+    overview(root,grade,percent,challenges,completed,hasCurriculum,completedCount,totalChallenges,nextChallenge,modules.length>0);
     if (!hasCurriculum) root.append(el('p','Kurikulum Music Technology sedang disiapkan bersama pengajar. Tugas, jadwal, dan feedback tetap tersedia di dashboard.','notice'));
     return;
   }
@@ -121,9 +158,32 @@ function render() {
   if (active === 'My Grade') {
     root.append(el('h3','Grade ' + grade + ' · ' + (gradeNames[grade] || 'Pembelajaran terarah') + ' · ' + profile.instrument), el('p',hasCurriculum ? 'Kompetensi grade saat ini' : 'Pengajar akan menentukan kompetensi dan target Music Technology.'));
     skills.forEach((module,i) => root.append(el('div',(i+1) + '. ' + module.title,'student-entry')));
+    modules.forEach(module=>root.append(el('div',module.title+' · '+(module.objective||module.body||''),'student-entry')));
   } else if (active === 'Skill Challenges') {
-    root.append(el('p',hasCurriculum ? 'Centang latihan yang sudah kamu kuasai. Pengajar menentukan kelulusan grade.' : 'Daftar kompetensi Music Technology akan muncul setelah disusun oleh pengajar.'));
-    challenges.forEach(({skill,module},i) => {
+    root.append(el('p',hasCurriculum ? 'Centang kompetensi yang sudah kamu kuasai. Perubahan tersimpan ke progres murid.' : 'Kompetensi Music Technology akan muncul setelah pengajar menambahkannya.'));
+    if (modules.length) {
+      modules.forEach(module=>{
+        root.append(el('h3',module.title));
+        if(module.objective)root.append(el('p',module.objective));
+        (module.skills||[]).forEach((skill,index)=>{
+          const row=el('label',undefined,'challenge-row'),check=el('input'),done=moduleProgressCache[module.schoolId]?.completed||[];
+          check.type='checkbox';check.checked=done.includes(skill);
+          row.append(check,el('span',(index+1)+'. '+skill));root.append(row);
+          check.onchange=async()=>{
+            check.disabled=true;
+            const next=check.checked?[...new Set([...done,skill])]:done.filter(item=>item!==skill);
+            try{
+              const {db,dbSdk:s,auth}=services,ref=s.doc(db,'moduleProgress',module.schoolId),snap=await s.getDoc(ref);
+              const value={uid:auth.currentUser.uid,pkg:module.pkg,completed:next};
+              if(snap.exists())await s.updateDoc(ref,value);else await s.setDoc(ref,value);
+              moduleProgressCache[module.schoolId]={completed:next};status('Progres kompetensi tersimpan.');
+            }catch(error){check.checked=!check.checked;status(errorText(error))}
+            finally{check.disabled=false;render()}
+          };
+        });
+        if(module.requirement)root.append(el('p','Syarat kelulusan: '+module.requirement,'module-requirement'));
+      });
+    } else challenges.forEach(({skill,module},i) => {
       if (i % 4 === 0) root.append(el('h3','Modul ' + (i/4+1) + ' · ' + module));
       const row = el('label', undefined, 'challenge-row'), check = el('input');
       check.type = 'checkbox'; check.checked = completed.includes(challengeIds[i]);
@@ -140,11 +200,16 @@ function render() {
       };
     });
   } else if (active === 'Progress Tracker') {
-    if (!hasCurriculum) { root.append(el('p','Progres Music Technology akan ditampilkan setelah pengajar menambahkan kompetensi untuk programmu.')); return; }
-    root.append(el('h3', percent + '% selesai'), el('p', completed.length + ' dari ' + challengeIds.length + ' kompetensi dicentang.'));
+    if (hasCurriculum) { root.append(el('h3', percent + '% selesai'), el('p', completedCount + ' dari ' + totalChallenges + ' kompetensi dicentang.')); }
+    else root.append(el('p','Progres kompetensi akan muncul setelah pengajar menambahkan kurikulum.'));
     const bar = el('div', undefined, 'student-progress'), fill = el('span');
     bar.setAttribute('role','progressbar'); bar.setAttribute('aria-valuenow',String(percent));
     fill.style.width = percent + '%'; bar.append(fill); root.append(bar);
+    entries.filter(item=>['feedback','assessment'].includes(item.type)).forEach(item=>{const card=el('article',undefined,'student-entry');card.append(el('h3',item.title),el('p',[item.date,item.body].filter(Boolean).join(' · ')));root.append(card)});
+  } else if (active === 'Learning Materials') {
+    const materials=entries.filter(entry=>entry.type==='material');
+    if(!materials.length)root.append(el('p','Materi dari pengajar akan muncul di sini.'));
+    materials.forEach(entry=>{const card=el('article',undefined,'student-entry');card.append(el('h3',entry.title),el('p',entry.date||''),el('p',entry.body||''));const button=el('button','Unduh materi','outline');button.type='button';button.onclick=async()=>{button.disabled=true;try{await downloadSchoolFile(entry)}catch(error){status(errorText(error))}finally{button.disabled=false}};card.append(button);root.append(card)});
   } else if (active === 'Song Library') {
     root.append(el('p','Referensi lagu untuk latihan ' + profile.instrument + '. Gunakan aransemen sesuai arahan pengajar.'));
     if (libraryLoading) root.append(el('p','Memuat perpustakaan lagu.'));
@@ -170,7 +235,18 @@ function render() {
     rows.forEach(entry => {
       const card = el('article',undefined,'student-entry');
       card.append(el('h3',entry.title), el('p',entry.date || ''), el('p',entry.body || ''));
-      if (entry.type === 'assignment') {
+      if(entry.status)card.append(el('small','Status: '+entry.status,'entry-status'));
+      if(entry.type==='material'&&entry.schoolId){const download=el('button','Unduh materi','outline');download.onclick=async()=>{download.disabled=true;try{await downloadSchoolFile(entry)}catch(error){status(errorText(error))}finally{download.disabled=false}};card.append(download)}
+      if(entry.type==='schedule'&&entry.meeting&&/^https:\/\//i.test(entry.meeting)){const link=el('a','Buka tautan pertemuan ↗','outline');link.href=entry.meeting;link.target='_blank';link.rel='noopener noreferrer';card.append(link)}
+      if (entry.type === 'assignment' && entry.schoolCollection === 'assignments') {
+        loadSubmissionStatus(entry);
+        const sent=Object.hasOwn(submissionCache,entry.schoolId)&&submissionCache[entry.schoolId];
+        card.append(el('p',sent?'Tugas sudah dikirim ke pengajar.':'Unggah hasil latihan untuk dikirim ke pengajar.','entry-status'));
+        if(sent){const download=el('button','Unduh kiriman terakhir','outline');download.onclick=()=>downloadBytes(sent.bytes,sent.name);card.append(download)}
+        const upload=el('input');upload.type='file';upload.accept='.pdf,.mp3,.wav,.mid,.midi,.mp4,.zip,.jpg,.jpeg,.png';upload.setAttribute('aria-label','Pilih file tugas');
+        const send=el('button',sent?'Kirim ulang tugas':'Kirim tugas','outline');send.onclick=async()=>{const file=upload.files[0];if(!file)return status('Pilih file tugas terlebih dahulu.');if(file.size>700000)return status('Ukuran file maksimal 700 KB.');if(!file.type)return status('Jenis file tidak terbaca. Pilih PDF, audio, video, gambar, atau ZIP.');send.disabled=true;try{const {db,dbSdk:s,auth}=services;const ref=s.doc(db,'submissions',entry.schoolId);const data={uid:auth.currentUser.uid,pkg:entry.pkg,bytes:s.Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer())),type:file.type,name:file.name,createdAt:s.serverTimestamp()};await s.setDoc(ref,data);submissionCache[entry.schoolId]=data;status('Tugas berhasil dikirim ke pengajar.');render()}catch(error){status(errorText(error))}finally{send.disabled=false}};
+        card.append(upload,send);
+      } else if (entry.type === 'assignment') {
         const b = el('button', entry.done ? 'Selesai ✓' : 'Tandai selesai','outline');
         b.onclick = async () => {
           b.disabled = true;
@@ -242,7 +318,7 @@ document.querySelectorAll('[data-auth]').forEach(b => {
 if (new URLSearchParams(location.search).get('mode') === 'register') authView('register');
 function clear() {
   subscriptions.forEach(fn => fn()); subscriptions = []; profile = null; entries = []; library = [];
-  libraryLoaded = false; libraryLoading = false; libraryError = '';
+  libraryLoaded = false; libraryLoading = false; libraryError = ''; moduleProgressCache={}; moduleProgressLoading=new Set(); submissionCache={}; submissionLoading=new Set();
   $('#student-dashboard').hidden = true; authView(signedOutMode);
 }
 function watchUser(user) {
