@@ -1,8 +1,62 @@
 import {context,node,button,link,field,notice,dataUrl} from './school-ui.js';
 import {catalogSeed,settingsSeed,rupiah} from './school-catalog.js';
-import {finishOrder,completeLesson,saveFile,download} from './school-orders.js';
+import {finishOrder,completeLesson,download} from './school-orders.js';
 const root=document.querySelector('#school-content'),view=location.pathname.split('/')[2];
 const pages={pricing:'Program & Harga',enrollments:'Pendaftaran & Pembayaran',trials:'Permintaan Trial',payments:'Pembayaran',packages:'Paket Murid',curriculum:'Kurikulum',materials:'Materi',schedule:'Jadwal',assignments:'Tugas',progress:'Progres Murid',certificates:'Sertifikat',settings:'Pengaturan'};
+function portalTypes(collection) {
+ if(collection==='assignments')return ['assignment'];
+ if(collection==='lessons')return ['schedule'];
+ if(collection==='materials')return ['material'];
+ if(collection==='modules')return ['curriculum'];
+ if(collection==='awards')return ['certificate'];
+ if(collection==='evaluations')return ['feedback','assessment'];
+ return [];
+}
+function portalEntry(ctx,collection,id,data,type) {
+ const body=[data.body,data.objective&&('Tujuan: '+data.objective),data.requirement&&('Syarat: '+data.requirement),
+   Array.isArray(data.skills)&&data.skills.length&&('Kompetensi: '+data.skills.join(', ')),
+   Array.isArray(data.scores)&&('Nilai: '+data.scores.join(' · ')),
+   data.feedback&&('Feedback: '+data.feedback),Number.isFinite(data.score)&&('Nilai: '+data.score)]
+   .filter(Boolean).join('\n');
+ return {type,title:data.title||pages[collection]||'Pembelajaran',date:data.date||'',body,grade:data.grade??0,
+   pkg:data.pkg||'',schoolCollection:collection,schoolId:id,skills:Array.isArray(data.skills)?data.skills:[],
+   objective:data.objective||'',requirement:data.requirement||'',meeting:data.meeting||'',done:false,createdAt:data.createdAt||ctx.s.serverTimestamp()};
+}
+async function writePortalRecords(ctx,collection,id,data,includeSource=false) {
+ const types=portalTypes(collection);
+ if(!data.uid||!types.length) { if(includeSource)await ctx.s.setDoc(ctx.ref(collection,id),data); return; }
+ const studentRef=ctx.ref('students',data.uid),packageRef=data.pkg?ctx.ref('packages',data.pkg):null;
+ const [student,packageSnapshot]=await Promise.all([ctx.s.getDoc(studentRef),packageRef?ctx.s.getDoc(packageRef):Promise.resolve(null)]);
+ const existing=student.exists()?student.data():{},packageData=packageSnapshot?.exists()?packageSnapshot.data():{};
+ const program=data.program||packageData.program||'';
+ const instrument=program==='guitar'?'Gitar':program==='piano'?'Piano':
+   String(data.name||packageData.name||'').toLowerCase().includes('guitar')?'Gitar':String(data.name||packageData.name||'').toLowerCase().includes('piano')?'Piano':'Music Technology';
+ const batch=ctx.s.writeBatch(ctx.db);
+ if(includeSource)batch.set(ctx.ref(collection,id),data);
+ batch.set(studentRef,{name:existing.name||data.email||packageData.email||'Murid',email:existing.email||data.email||packageData.email||'',instrument:existing.instrument||instrument,grade:Number.isInteger(existing.grade)?existing.grade:Number(data.grade??packageData.grade)||0,completed:existing.completed||[]},{merge:true});
+ types.forEach(type=>batch.set(ctx.ref('students',data.uid,'entries','school-'+type+'-'+collection+'-'+id),portalEntry(ctx,collection,id,data,type)));
+ await batch.commit();
+}
+async function syncPortalRecords(ctx,collection,id,data) {
+ const types=portalTypes(collection);if(!data.uid||!types.length)return;
+ const studentRef=ctx.ref('students',data.uid),packageRef=data.pkg?ctx.ref('packages',data.pkg):null;
+ const [student,packageSnapshot]=await Promise.all([ctx.s.getDoc(studentRef),packageRef?ctx.s.getDoc(packageRef):Promise.resolve(null)]);
+ const existing=student.exists()?student.data():{},packageData=packageSnapshot?.exists()?packageSnapshot.data():{};
+ const program=data.program||packageData.program||'';
+ const instrument=program==='guitar'?'Gitar':program==='piano'?'Piano':
+   String(data.name||packageData.name||'').toLowerCase().includes('guitar')?'Gitar':String(data.name||packageData.name||'').toLowerCase().includes('piano')?'Piano':'Music Technology';
+ const batch=ctx.s.writeBatch(ctx.db);
+ batch.set(studentRef,{name:existing.name||data.email||packageData.email||'Murid',email:existing.email||data.email||packageData.email||'',instrument:existing.instrument||instrument,grade:Number.isInteger(existing.grade)?existing.grade:Number(data.grade??packageData.grade)||0,completed:existing.completed||[]},{merge:true});
+ types.forEach(type=>batch.set(ctx.ref('students',data.uid,'entries','school-'+type+'-'+collection+'-'+id),portalEntry(ctx,collection,id,data,type),{merge:true}));
+ await batch.commit();
+}
+async function ensurePortalRecords(ctx,collection,id,data) {
+ const types=portalTypes(collection);if(!data.uid||!types.length)return;
+ const refs=types.map(type=>ctx.ref('students',data.uid,'entries','school-'+type+'-'+collection+'-'+id));
+ const [existing,student]=await Promise.all([Promise.all(refs.map(ref=>ctx.s.getDoc(ref))),ctx.s.getDoc(ctx.ref('students',data.uid))]);
+ if(existing.every(snap=>snap.exists())&&student.exists())return;
+ await syncPortalRecords(ctx,collection,id,data);
+}
 async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  if(!u||!(await ctx.s.getDoc(ctx.ref('admins',u.uid))).data()?.enabled){root.replaceChildren(link('Masuk sebagai admin','/admin/'));return}
  const cfgRef=ctx.ref('schoolSettings','public');
@@ -11,6 +65,8 @@ async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  if(!(await ctx.s.getDoc(cfgRef)).exists())await ctx.s.runTransaction(ctx.db,async tx=>{const snaps=await Promise.all(expected.map(([ref])=>tx.get(ref)));snaps.forEach((snap,i)=>{if(!snap.exists())tx.set(...expected[i])})});
  else {const techRef=ctx.ref('programs','technology');if(!(await ctx.s.getDoc(techRef)).exists())await ctx.s.setDoc(techRef,catalogSeed.technology)}
  let cfg=(await ctx.s.getDoc(cfgRef)).data();if(view==='settings'&&!('qrisMerchant' in cfg)){const additions={qrisBytes:null,qrisType:'',qrisName:'',qrisMerchant:'Faza Gaming Store'};await ctx.s.updateDoc(cfgRef,additions);cfg={...cfg,...additions}}root.replaceChildren(node('h1',pages[view]));const menu=node('details',undefined,'school-admin-nav'),summary=node('summary','Menu admin · '+pages[view]),nav=node('nav');nav.setAttribute('aria-label','Navigasi dashboard admin');nav.append(link('Ringkasan','/admin/'));for(const [key,label] of Object.entries(pages)){const item=link(label,'/admin/'+key+'/');if(key===view)item.setAttribute('aria-current','page');nav.append(item)}menu.append(summary,nav);root.append(menu);
+ const pageHelp={curriculum:'Modul dan kompetensi yang disimpan di sini langsung muncul di menu Skill Challenges murid.',materials:'Materi yang ditambahkan di sini langsung muncul di menu Learning Materials murid.',schedule:'Jadwal sesi yang ditambahkan di sini langsung muncul di Lesson Schedule murid.',assignments:'Tugas langsung muncul di Practice Assignment. Kiriman murid tersedia di sini untuk ditinjau.',progress:'Catatan perkembangan dan nilai tampil di Teacher Feedback serta Assessment murid.',certificates:'Sertifikat yang diterbitkan di sini langsung muncul di menu Certificate murid.'};
+ if(pageHelp[view])root.append(node('p',pageHelp[view],'school-linked-help'));
  const panel=title=>{const el=node('section',undefined,'school-panel');el.append(node('h2',title));root.append(el);return el};
  const reload=()=>location.reload();
  function edit(parent,data,schema,save){const f=node('form');const controls={};for(const [k,label] of Object.entries(schema)){const val=data[k];const input=field(f,label,Array.isArray(val)?val.join(' | '):String(val??''),typeof val==='boolean'?['true','false']:null,typeof val==='number'?'number':'text');if(typeof val==='number'){input.min='0';input.max='999999999';input.required=true}controls[k]=input}
@@ -45,13 +101,23 @@ async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  const packages=await ctx.list('packages');if(!packages.length){panel('Belum ada paket yang sudah diaktifkan');return}
  for(const p of packages){const el=panel(p.email+' · '+p.name);el.append(node('p',p.spec+' · Grade '+p.grade+' · '+(p.sessions-p.completed)+' sesi tersisa'));
  if(view==='schedule'){for(const req of await ctx.list('reschedules',ctx.s.where('pkg','==',p.id))){el.append(node('p','Usulan jadwal: '+req.request),button('Konfirmasi perubahan jadwal',async()=>{const batch=ctx.s.writeBatch(ctx.db);batch.update(ctx.ref('lessons',req.id),{date:req.request});batch.delete(ctx.ref('reschedules',req.id));await batch.commit();reload()}))}}
- if(view==='packages'){edit(el,{teacher:p.teacher,grade:p.grade,status:p.status},{teacher:'Pengajar',grade:'Grade 0–5',status:'Status (active / expired)'},async v=>{if(v.grade>5||!['active','expired'].includes(v.status))throw Error('Periksa grade dan status.');await ctx.s.updateDoc(ctx.ref('packages',p.id),v)});continue}
+ if(view==='packages'){edit(el,{teacher:p.teacher,grade:p.grade,status:p.status},{teacher:'Pengajar',grade:'Grade 0–5',status:'Status (active / expired)'},async v=>{if(v.grade>5||!['active','expired'].includes(v.status))throw Error('Periksa grade dan status.');await ctx.s.updateDoc(ctx.ref('packages',p.id),v);const studentRef=ctx.ref('students',p.uid),student=await ctx.s.getDoc(studentRef);if(student.exists())await ctx.s.updateDoc(studentRef,{grade:v.grade})});continue}
  const collection={schedule:'lessons',assignments:'assignments',materials:'materials',progress:'evaluations',certificates:'awards',curriculum:'modules'}[view];if(!collection)continue;
- const records=await ctx.list(collection,ctx.s.where('pkg','==',p.id));for(const row of records){el.append(node('p',[row.title,row.date,row.status,row.body].filter(Boolean).join(' · ')));
+ const records=await ctx.list(collection,ctx.s.where('pkg','==',p.id));for(const row of records){await ensurePortalRecords(ctx,collection,row.id,row);el.append(node('p',[row.title,row.date,row.status,row.body].filter(Boolean).join(' · ')));
  if(view==='schedule'&&row.status!=='completed')el.append(button('Konfirmasi sesi selesai',async()=>{if(confirm('Kurangi satu sesi untuk pertemuan ini?')){await completeLesson(ctx,p.id,row.id);reload()}}));
- if(view==='curriculum'){edit(el,{title:row.title,body:row.body,objective:row.objective||'',skills:row.skills||[],requirement:row.requirement||'',sequence:row.sequence||0,grade:row.grade},{title:'Judul',body:'Modul',objective:'Tujuan belajar',skills:'Kompetensi',requirement:'Syarat kelulusan',sequence:'Urutan',grade:'Grade'},data=>ctx.s.updateDoc(ctx.ref(collection,row.id),data))}
- if(view==='assignments'){const sub=await ctx.s.getDoc(ctx.ref('submissions',row.id));if(sub.exists()){el.append(button('Unduh tugas',()=>download(sub.data())));edit(el,{feedback:row.feedback||'',score:row.score||0},{feedback:'Feedback',score:'Nilai'},v=>ctx.s.updateDoc(ctx.ref(collection,row.id),v))}}}
+ if(view==='curriculum'){edit(el,{title:row.title,body:row.body,objective:row.objective||'',skills:row.skills||[],requirement:row.requirement||'',sequence:row.sequence||0,grade:row.grade},{title:'Judul',body:'Modul',objective:'Tujuan belajar',skills:'Kompetensi',requirement:'Syarat kelulusan',sequence:'Urutan',grade:'Grade'},async data=>{await ctx.s.updateDoc(ctx.ref(collection,row.id),data);await syncPortalRecords(ctx,collection,row.id,{...row,...data})})}
+ if(view==='assignments'){
+   const submissionPanel=node('div');el.append(submissionPanel);
+   ctx.s.onSnapshot(ctx.ref('submissions',row.id),snap=>{
+     submissionPanel.replaceChildren();
+     if(!snap.exists()){submissionPanel.append(node('p','Belum ada kiriman tugas dari murid.'));return}
+     const sub=snap.data();submissionPanel.append(node('p','Kiriman diterima: '+sub.name));
+     submissionPanel.append(button('Unduh kiriman murid',()=>download(sub)));
+     edit(submissionPanel,{feedback:row.feedback||'',score:row.score||0},{feedback:'Feedback untuk murid',score:'Nilai'},async v=>{await ctx.s.updateDoc(ctx.ref(collection,row.id),v);await syncPortalRecords(ctx,collection,row.id,{...row,...v})});
+   },error=>notice(error.message));
+ }
+}
  const title=field(el,'Judul'),body=field(el,view==='schedule'?'Catatan / tautan pertemuan':'Instruksi, materi atau evaluasi'),date=field(el,'Tanggal','',null,'date');let upload;const meeting=view==='schedule'?field(el,'Tautan meeting HTTPS'):null;const assessment=view==='progress'?['Teknik','Pemahaman musikal','Performa'].map(label=>field(el,label+' (0–100)','',null,'number')):null;const curriculumFields=[];if(view==='curriculum')for(const label of ['Tujuan belajar','Kompetensi (pisahkan dengan |)','Syarat kelulusan','Urutan modul'])curriculumFields.push(field(el,label));
- if(view==='materials')upload=field(el,'File materi','',null,'file');el.append(button('Tambah',async()=>{if(!title.value.trim())throw Error('Isi judul.');const ref=ctx.s.doc(ctx.s.collection(ctx.db,collection)),data={uid:p.uid,pkg:p.id,title:title.value.trim(),body:body.value.trim(),date:date.value,grade:p.grade,status:'open'};if(meeting){if(meeting.value&&!meeting.value.startsWith('https://'))throw Error('Gunakan tautan HTTPS.');data.meeting=meeting.value}if(assessment){const scores=assessment.map(i=>i.value===''?NaN:Number(i.value));if(scores.some(n=>!Number.isFinite(n)||n<0||n>100))throw Error('Isi ketiga nilai antara 0 dan 100.');data.scores=scores}if(view==='curriculum'){const [objective,skills,requirement,sequence]=curriculumFields;Object.assign(data,{objective:objective.value,skills:skills.value.split('|').map(v=>v.trim()).filter(Boolean),requirement:requirement.value,sequence:Number(sequence.value)||0})}if(upload)await saveFile(ctx,ref,upload.files[0],cfg,data);else await ctx.s.setDoc(ref,data);reload()}))}
+ if(view==='materials')upload=field(el,'File materi','',null,'file');el.append(button('Tambah',async()=>{if(!title.value.trim())throw Error('Isi judul.');const ref=ctx.s.doc(ctx.s.collection(ctx.db,collection)),data={uid:p.uid,pkg:p.id,title:title.value.trim(),body:body.value.trim(),date:date.value,grade:p.grade,status:'open'};if(meeting){if(meeting.value&&!meeting.value.startsWith('https://'))throw Error('Gunakan tautan HTTPS.');data.meeting=meeting.value}if(assessment){const scores=assessment.map(i=>i.value===''?NaN:Number(i.value));if(scores.some(n=>!Number.isFinite(n)||n<0||n>100))throw Error('Isi ketiga nilai antara 0 dan 100.');data.scores=scores}if(view==='curriculum'){const [objective,skills,requirement,sequence]=curriculumFields;Object.assign(data,{objective:objective.value,skills:skills.value.split('|').map(v=>v.trim()).filter(Boolean),requirement:requirement.value,sequence:Number(sequence.value)||0})}let record=data;if(upload){const file=upload.files[0];if(!file||!file.size||file.size>Math.min(700000,cfg.maxBytes)||!cfg.types.includes(file.type))throw Error('Pilih file yang diizinkan maksimal '+Math.floor(Math.min(700000,cfg.maxBytes)/1000)+' KB.');record={...data,name:file.name,type:file.type,bytes:ctx.s.Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer())),createdAt:ctx.s.serverTimestamp()}}await writePortalRecords(ctx,collection,ref.id,record,true);reload()}))}
 }
 start().catch(e=>notice(e.message));
