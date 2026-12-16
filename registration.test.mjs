@@ -18,8 +18,8 @@ const sdk = {
   }
 };
 const user = { uid:'student1', email:'piano@example.com' };
-assert.deepEqual(applicationDetails(user), { name:'piano', email:user.email, instrument:'' });
-assert.equal(await ensureStudentApplication(null,sdk,user,{name:' Faza ',instrument:'Piano'}), true);
+assert.deepEqual(applicationDetails(user), { name:'piano', email:user.email, instrument:'', phone:'', package:'' });
+assert.equal(await ensureStudentApplication(null,sdk,user,{name:' Faza ',instrument:'Piano',phone:'081234567890',package:'Monthly Package · 4 sesi'}), true);
 assert.equal(await ensureStudentApplication(null,sdk,user,{name:'Changed',instrument:'Gitar'}), false);
 assert.equal(documents.get('studentApplications/student1').name, 'Faza');
 await approveStudent(null,sdk,user.uid,0);
@@ -27,6 +27,8 @@ assert.equal(documents.get('students/student1').instrument, 'Piano');
 assert.equal(documents.get('studentApplications/student1').status, 'approved');
 await assert.rejects(approveStudent(null,sdk,user.uid,0));
 await assert.rejects(rejectStudent(null,sdk,user.uid));
+assert.equal(applicationDetails(user,{instrument:'Music Technology'}).instrument,'Music Technology');
+assert.deepEqual(applicationDetails(user,{instrument:'Music Technology',phone:'081234567890',package:'Single Session · 1 sesi'}),{name:'piano',email:user.email,instrument:'Music Technology',phone:'081234567890',package:'Single Session · 1 sesi'});
 const recovered = { uid:'student2', email:'gitar@example.com' };
 await ensureStudentApplication(null,sdk,recovered);
 await assert.rejects(approveStudent(null,sdk,recovered.uid,0));

@@ -29,7 +29,7 @@ function profileEditor(student) {
   const form = node('form','','admin-form');
   const instrument = document.createElement('select'), grade = document.createElement('select');
   instrument.required = grade.required = true;
-  instrument.append(option('','Pilih instrumen'),option('Piano','Piano'),option('Gitar','Gitar'));
+  instrument.append(option('','Pilih instrumen'),option('Piano','Piano'),option('Gitar','Gitar'),option('Music Technology','Music Technology'));
   instrument.value = normalizeInstrument(student.instrument) || '';
   grade.append(option('','Pilih grade'));
   for (let i = 0; i <= 5; i++) grade.append(option(String(i),'Grade ' + i));
@@ -110,16 +110,16 @@ function renderApplications(snapshot) {
   if (snapshot.empty) root.append(node('p','Tidak ada permohonan akun yang menunggu.','empty-state'));
   snapshot.docs.forEach(doc => {
     const app = doc.data(), row = node('div','','record'), info = node('div');
-    info.append(node('strong',app.name), node('p',app.email), node('p','Menunggu persetujuan'));
+    info.append(node('strong',app.name), node('p',app.email), node('p',[app.phone,app.instrument,app.package].filter(Boolean).join(' · ')), node('p','Menunggu persetujuan'));
     const actions = node('div','','record-actions'), fields = node('div','','record-fields'), buttons = node('div','','record-buttons');
     actions.append(fields,buttons);
     const gradeLabel = node('label','Grade awal'), grade = document.createElement('select');
     for (let i = 0; i <= 5; i++) grade.append(option(String(i),'Grade ' + i));
     gradeLabel.append(grade); fields.append(gradeLabel);
-    let instrument = ['Piano','Gitar'].includes(app.instrument) ? app.instrument : '';
-    if (!['Piano','Gitar'].includes(instrument)) {
+    let instrument = ['Piano','Gitar','Music Technology'].includes(app.instrument) ? app.instrument : '';
+    if (!['Piano','Gitar','Music Technology'].includes(instrument)) {
       const label = node('label','Instrumen'), select = document.createElement('select');
-      select.append(option('','Pilih instrumen'),option('Piano','Piano'),option('Gitar','Gitar'));
+      select.append(option('','Pilih instrumen'),option('Piano','Piano'),option('Gitar','Gitar'),option('Music Technology','Music Technology'));
       select.onchange = () => { instrument = select.value; approve.disabled = !instrument; };
       label.append(select); fields.append(label);
     } else info.append(node('p',instrument));

@@ -10,7 +10,7 @@ service cloud.firestore {
       return d.keys().hasAll(['title','instrument','description','level','active']) &&
         d.keys().hasOnly(['title','instrument','description','level','active']) &&
         d.title is string && d.title.size() > 0 && d.title.size() <= 80 &&
-        d.instrument in ['Piano','Gitar'] &&
+        d.instrument in ['Piano','Gitar','Music Technology'] &&
         d.description is string && d.description.size() > 0 && d.description.size() <= 600 &&
         d.level is string && d.level.size() > 0 && d.level.size() <= 60 && d.active is bool;
     }
@@ -74,12 +74,14 @@ service cloud.firestore {
       allow list: if admin();
       allow create: if request.auth != null && request.auth.uid == uid &&
         !exists(/databases/$(database)/documents/students/$(uid)) &&
-        request.resource.data.keys().hasOnly(['name','email','instrument','status','createdAt']) &&
-        request.resource.data.keys().hasAll(['name','email','instrument','status','createdAt']) &&
+        request.resource.data.keys().hasOnly(['name','email','instrument','phone','package','status','createdAt']) &&
+        request.resource.data.keys().hasAll(['name','email','instrument','phone','package','status','createdAt']) &&
         request.resource.data.name is string && request.resource.data.name.size() > 0 &&
         request.resource.data.name.size() <= 80 &&
         request.resource.data.email is string && request.resource.data.email == request.auth.token.email &&
-        request.resource.data.instrument in ['Piano','Gitar',''] &&
+        request.resource.data.instrument in ['Piano','Gitar','Music Technology',''] &&
+        request.resource.data.phone is string && request.resource.data.phone.size() <= 20 &&
+        request.resource.data.package in ['Monthly Package · 4 sesi','Single Session · 1 sesi',''] &&
         request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
       allow update, delete: if admin();
     }

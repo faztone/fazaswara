@@ -60,16 +60,16 @@ function shortcut(name, label, cls = 'student-action') {
   const b = el('button',label,cls); b.type = 'button'; b.append(icon('arrow',17));
   b.onclick = () => navigateStudent(name); return b;
 }
-function overview(root, grade, percent, challenges, completed) {
+function overview(root, grade, percent, challenges, completed, hasCurriculum) {
   const hero = el('div',undefined,'learning-hero');
   const copy = el('div',undefined,'learning-hero-copy');
   copy.append(el('span','PROGRAM AKTIF','learning-kicker'), el('h2',profile.instrument + ' · Grade ' + grade),
-    el('p',gradeNames[grade] + ' · ' + completed.length + ' dari ' + challengeIds.length + ' kompetensi selesai.'));
+    el('p',hasCurriculum ? (gradeNames[grade] + ' · ' + completed.length + ' dari ' + challengeIds.length + ' kompetensi selesai.') : 'Pengajar akan mengatur target dan materi Music Technology untukmu.'));
   copy.append(shortcut('Skill Challenges','Lanjutkan latihan','learning-cta'));
   const ring = el('div',undefined,'progress-ring'); ring.style.setProperty('--progress',percent + '%');
   ring.setAttribute('role','progressbar'); ring.setAttribute('aria-label','Progres kompetensi');
   ring.setAttribute('aria-valuenow',String(percent));
-  ring.append(el('strong',percent + '%'),el('span','Progres'));
+  ring.append(el('strong',hasCurriculum ? percent + '%' : '—'),el('span',hasCurriculum ? 'Progres' : 'Target belajar'));
   hero.append(copy,ring); root.append(hero);
   const nextIndex = challengeIds.findIndex(id => !completed.includes(id));
   const grid = el('div',undefined,'learning-grid');
@@ -94,9 +94,10 @@ function render() {
   if (active === 'Song Library' && !libraryLoaded && !libraryLoading && !libraryError) loadLibrary();
   const root = $('#student-content'); root.replaceChildren();
   const grade = profile.grade, completed = profile.completed || [];
+  const hasCurriculum = Boolean(curriculum[profile.instrument]?.[grade]);
   const skills = curriculum[profile.instrument]?.[grade] || [];
   const challenges = skills.flatMap(module => module.skills.map(skill => ({ module:module.title, skill })));
-  const percent = Math.round(completed.length / challengeIds.length * 100);
+  const percent = hasCurriculum ? Math.round(completed.length / challengeIds.length * 100) : 0;
   $('#welcome-name').textContent = 'Halo, ' + profile.name;
   $('#welcome-program').textContent = 'Les ' + profile.instrument + ' · Grade ' + grade;
   $('#student-nav').replaceChildren();
@@ -112,14 +113,16 @@ function render() {
     $('#student-nav').append(b);
   });
   if (active === 'My Learning') {
-    overview(root,grade,percent,challenges,completed); return;
+    overview(root,grade,percent,challenges,completed,hasCurriculum);
+    if (!hasCurriculum) root.append(el('p','Kurikulum Music Technology sedang disiapkan bersama pengajar. Tugas, jadwal, dan feedback tetap tersedia di dashboard.','notice'));
+    return;
   }
   root.append(el('span','RUANG BELAJAR','learning-label'),el('h2',menuMeta[active][0]));
   if (active === 'My Grade') {
-    root.append(el('h3','Grade ' + grade + ' · ' + gradeNames[grade] + ' · ' + profile.instrument), el('p','Kompetensi grade saat ini'));
+    root.append(el('h3','Grade ' + grade + ' · ' + (gradeNames[grade] || 'Pembelajaran terarah') + ' · ' + profile.instrument), el('p',hasCurriculum ? 'Kompetensi grade saat ini' : 'Pengajar akan menentukan kompetensi dan target Music Technology.'));
     skills.forEach((module,i) => root.append(el('div',(i+1) + '. ' + module.title,'student-entry')));
   } else if (active === 'Skill Challenges') {
-    root.append(el('p','Centang latihan yang sudah kamu kuasai. Pengajar menentukan kelulusan grade.'));
+    root.append(el('p',hasCurriculum ? 'Centang latihan yang sudah kamu kuasai. Pengajar menentukan kelulusan grade.' : 'Daftar kompetensi Music Technology akan muncul setelah disusun oleh pengajar.'));
     challenges.forEach(({skill,module},i) => {
       if (i % 4 === 0) root.append(el('h3','Modul ' + (i/4+1) + ' · ' + module));
       const row = el('label', undefined, 'challenge-row'), check = el('input');
@@ -137,6 +140,7 @@ function render() {
       };
     });
   } else if (active === 'Progress Tracker') {
+    if (!hasCurriculum) { root.append(el('p','Progres Music Technology akan ditampilkan setelah pengajar menambahkan kompetensi untuk programmu.')); return; }
     root.append(el('h3', percent + '% selesai'), el('p', completed.length + ' dari ' + challengeIds.length + ' kompetensi dicentang.'));
     const bar = el('div', undefined, 'student-progress'), fill = el('span');
     bar.setAttribute('role','progressbar'); bar.setAttribute('aria-valuenow',String(percent));
@@ -201,7 +205,7 @@ async function loadLibrary() {
     if (current === generation) { libraryLoading = false; if (active === 'Song Library') render(); }
   }
 }
-let authMode = 'login', registering = false, signedOutMode = 'login';
+let authMode = 'login', registering = false, signedOutMode = new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'login';
 let registrationUser = null;
 let registrationDraft = null;
 function updateRegistrationEmail() {
@@ -219,6 +223,7 @@ function authView(mode, user = null) {
   $('#student-login-form').hidden = mode !== 'login';
   $('#student-register-form').hidden = mode !== 'register';
   $('#application-status').hidden = mode !== 'pending';
+  const whatsappRequest = $('#whatsapp-request'); if (whatsappRequest && mode !== 'pending') whatsappRequest.hidden = true;
   $('#auth-description').hidden = mode === 'pending';
   $('#auth-description').textContent = user ? 'Lengkapi data pendaftaran murid.' :
     mode === 'login' ? 'Masuk untuk melihat pembelajaranmu.' : 'Daftar untuk mengajukan kelas. Admin akan menentukan grade awalmu.';
@@ -234,6 +239,7 @@ $('#student-register-form').elements.email.addEventListener('input', updateRegis
 document.querySelectorAll('[data-auth]').forEach(b => {
   b.onclick = () => { status(''); authView(b.dataset.auth); };
 });
+if (new URLSearchParams(location.search).get('mode') === 'register') authView('register');
 function clear() {
   subscriptions.forEach(fn => fn()); subscriptions = []; profile = null; entries = []; library = [];
   libraryLoaded = false; libraryLoading = false; libraryError = '';
@@ -288,6 +294,11 @@ function watchUser(user) {
     $('#application-title').textContent = application.status === 'rejected' ? 'Pendaftaran belum disetujui' : 'Menunggu persetujuan';
     $('#application-message').textContent = application.status === 'rejected'
       ? 'Hubungi admin untuk informasi pendaftaran.' : 'Permohonan kamu sudah masuk. Dashboard tersedia setelah admin menyetujui akunmu.';
+    const request = $('#whatsapp-request');
+    if (application.status === 'pending' && application.phone) {
+      const message = `Permintaan pembuatan akun murid FAZASWARA%0ANama: ${encodeURIComponent(application.name || '')}%0AEmail: ${encodeURIComponent(application.email || '')}%0ANomor WhatsApp: ${encodeURIComponent(application.phone)}%0AProgram: ${encodeURIComponent(application.instrument || '')}%0APaket diminati: ${encodeURIComponent(application.package || '')}%0AMohon bantu proses persetujuan akun. (Kata sandi tidak disertakan)`;
+      request.href = `https://wa.me/6285917152104?text=${message}`; request.hidden = false;
+    } else request.hidden = true;
   }
   subscriptions.push(s.onSnapshot(s.doc(db,'students',user.uid), { includeMetadataChanges:true }, snap => {
     if (current !== generation) return;
@@ -296,7 +307,7 @@ function watchUser(user) {
     profile = normalizeStudentProfile(snap.data());
     if (appUnsub) { appUnsub(); appUnsub = null; }
     retry.hidden = true;
-    if (!profile || !curriculum[profile.instrument]?.[profile.grade]) {
+    if (!profile) {
       invalidProfile = true;
       authView('pending',user);
       $('#application-title').textContent = 'Profil belajar perlu diperiksa';
@@ -336,6 +347,8 @@ $('#student-register-form').onsubmit = async e => {
   e.preventDefault(); if (!services) return;
   const form = e.currentTarget, b = form.querySelector('button'), f = form.elements;
   const name = f.name.value.trim(), email = f.email.value.trim(), instrument = f.instrument.value;
+  const phone = f.phone.value.trim(), packageChoice = f.package.value;
+  if (phone.replace(/\D/g,'').length < 8) { status('Masukkan nomor WhatsApp yang aktif.'); return; }
   if (!name) { status('Nama wajib diisi.'); return; }
   registering = true; b.disabled = true; status('');
   let failure;
@@ -347,9 +360,13 @@ $('#student-register-form').onsubmit = async e => {
       user = null;
     }
     if (!user) user = (await a.createUserWithEmailAndPassword(auth,email,f.password.value)).user;
-    registrationDraft = { uid:user.uid, name, instrument };
+    registrationDraft = { uid:user.uid, name, instrument, phone, package:packageChoice };
     await a.updateProfile(user,{displayName:name}).catch(() => {});
     await ensureStudentApplication(db,s,user,registrationDraft);
+    const request = $('#whatsapp-request');
+    const message = `Permintaan pembuatan akun murid FAZASWARA%0ANama: ${encodeURIComponent(name)}%0AEmail: ${encodeURIComponent(email)}%0ANomor WhatsApp: ${encodeURIComponent(phone)}%0AProgram: ${encodeURIComponent(instrument)}%0APaket diminati: ${encodeURIComponent(packageChoice)}%0AMohon bantu proses persetujuan akun. (Kata sandi tidak disertakan)`;
+    request.href = `https://wa.me/6285917152104?text=${message}`;
+    request.hidden = false;
     registrationDraft = null;
     form.reset();
   } catch(error) { failure = error; }

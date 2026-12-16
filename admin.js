@@ -20,7 +20,7 @@ function clearDashboard() {
 }
 function renderCourses() {
   const root = $('#admin-courses'); root.replaceChildren();
-  $('#seed-courses').hidden = courses.length > 0;
+  $('#seed-courses').hidden = sampleCourses.every(sample => courses.some(course => course.id === sample.id));
   $('#count-courses').textContent = courses.filter(c => c.active).length;
   if (!courses.length) root.append(el('p', 'Belum ada program.', 'muted'));
   courses.forEach(c => {
@@ -48,7 +48,7 @@ $('#seed-courses').addEventListener('click', async () => {
         if (!existing[index].exists()) transaction.set(refs[index], course);
       });
     });
-    say('Program Piano dan Gitar siap.');
+    say('Program contoh yang belum ada berhasil ditambahkan.');
   } catch (e) { say(errorText(e)); }
   finally { button.disabled = false; }
 });
@@ -87,6 +87,11 @@ function renderBookings() {
 $('#booking-filter').addEventListener('change', renderBookings);
 function subscribe() {
   const { db, dbSdk: s } = services;
+  s.runTransaction(db, async transaction => {
+    const refs = sampleCourses.map(course => s.doc(db, 'courses', course.id));
+    const snapshots = await Promise.all(refs.map(ref => transaction.get(ref)));
+    sampleCourses.forEach(({ id, ...course }, i) => { if (!snapshots[i].exists()) transaction.set(refs[i], course); });
+  }).catch(error => say(errorText(error)));
   unsub.push(s.onSnapshot(s.collection(db, 'courses'), snap => {
     courses = snap.docs.map(d => ({ ...d.data(), id: d.id })); renderCourses(); renderBookings();
   }, e => say(errorText(e))));

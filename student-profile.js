@@ -2,6 +2,7 @@ export function normalizeInstrument(value) {
   const raw = typeof value === 'string' ? value.trim().toLowerCase() : '';
   if (raw === 'piano') return 'Piano';
   if (raw === 'gitar' || raw === 'guitar') return 'Gitar';
+  if (raw === 'music technology' || raw === 'technology') return 'Music Technology';
   return null;
 }
 export function normalizeGrade(value) {

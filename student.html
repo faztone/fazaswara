@@ -31,13 +31,17 @@
       </form>
       <form id="student-register-form" hidden>
         <label>Nama lengkap<input name="name" maxlength="80" autocomplete="name" required></label>
+        <label>Nomor WhatsApp<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08xxxxxxxxxx" required></label>
         <label>Email<input type="email" name="email" autocomplete="email" required></label>
         <label id="register-password">Kata sandi<input type="password" name="password" minlength="6" autocomplete="new-password" required></label>
-        <label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
-        <button class="experience-button" data-icon="arrow">Kirim pendaftaran</button>
+        <label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option><option>Music Technology</option></select></label>
+        <label>Paket yang diminati<select name="package"><option>Monthly Package · 4 sesi</option><option>Single Session · 1 sesi</option></select></label>
+        <p class="form-help">Setelah mengirim, lanjutkan dengan mengirim permintaan akun ke WhatsApp admin. Jangan kirim kata sandi.</p>
+        <button class="experience-button" data-icon="arrow">Buat akun &amp; lanjut WhatsApp</button>
       </form>
       <section id="application-status" hidden>
         <h2 id="application-title">Menunggu persetujuan</h2><p id="application-message"></p>
+        <a id="whatsapp-request" class="experience-button" target="_blank" rel="noopener noreferrer" hidden>Kirim permintaan ke WhatsApp</a>
         <button id="retry-application" type="button" class="experience-button" hidden>Coba lagi</button>
         <button id="application-logout" type="button" class="outline">Keluar</button>
       </section>
@@ -59,6 +63,6 @@
     </div>
   </div>
 </main>
-<script type="module" src="student.js?v=53"></script>
+<script type="module" src="student.js?v=54"></script>
 </body>
 </html>

@@ -15,7 +15,8 @@ export function connect(scope = 'student') {
 }
 export const sampleCourses = [
   { id: 'piano', title: 'Les Piano', instrument: 'Piano', description: 'Belajar dasar piano, membaca notasi, akor, dan memainkan lagu favorit.', level: 'Pemula – Lanjutan', active: true },
-  { id: 'gitar', title: 'Les Gitar', instrument: 'Gitar', description: 'Pelajari posisi dasar, akor, strumming, dan cara mengiringi lagu.', level: 'Pemula – Lanjutan', active: true }
+  { id: 'gitar', title: 'Les Gitar', instrument: 'Gitar', description: 'Pelajari posisi dasar, akor, strumming, dan cara mengiringi lagu.', level: 'Pemula – Lanjutan', active: true },
+  { id: 'technology', title: 'Music Technology', instrument: 'Music Technology', description: 'Belajar DAW, audio digital, rekaman, MIDI, dan alur produksi musik.', level: 'Pemula – Lanjutan', active: true }
 ];
 export function errorText(error) {
   const messages = {

@@ -77,12 +77,12 @@
         </section>
         <section data-admin-page="courses" class="admin-card" hidden>
           <h2>Program les</h2><p>Atur program yang tampil di katalog website.</p>
-          <button class="outline" id="seed-courses" type="button" hidden>Siapkan program Piano &amp; Gitar</button>
+          <button class="outline" id="seed-courses" type="button" hidden>Siapkan program yang belum tersedia</button>
           <div id="admin-courses" class="admin-list"></div>
           <details id="course-panel" class="form-panel"><summary>Tambah atau edit program</summary>
             <form id="course-form" class="admin-form">
               <label>Nama program<input name="title" maxlength="80" required></label>
-              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label><label>Level<input name="level" maxlength="60" value="Pemula - Lanjutan" required></label></div>
+              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option><option>Music Technology</option></select></label><label>Level<input name="level" maxlength="60" value="Pemula - Lanjutan" required></label></div>
               <label>Deskripsi<textarea name="description" maxlength="600" required></textarea></label>
               <label class="check-label"><input type="checkbox" name="active" checked> Tampilkan di katalog</label>
               <button class="primary" type="submit">Simpan program</button> <button class="outline" id="cancel-edit" type="button" hidden>Batal edit</button>
@@ -122,7 +122,7 @@
           <details class="form-panel"><summary>Tambah lagu</summary>
             <form id="song-form" class="admin-form">
               <label>Judul lagu<input name="title" maxlength="120" required></label>
-              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option></select></label>
+              <div class="form-row"><label>Instrumen<select name="instrument"><option>Piano</option><option>Gitar</option><option>Music Technology</option></select></label>
               <label>Grade<select name="grade"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
               <label>Fokus latihan<input name="focus" maxlength="300" required></label>
               <label>Tautan materi HTTPS (opsional)<input name="url" type="url" placeholder="https://"></label>

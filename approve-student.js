@@ -12,7 +12,7 @@ export async function approveStudent(db, sdk, uid, grade = 0, selectedInstrument
     if (student.exists()) throw new Error('Murid sudah terdaftar.');
     const data = application.data();
     const instrument = selectedInstrument || data.instrument;
-    if (!['Piano','Gitar'].includes(instrument)) throw new Error('Pilih instrumen terlebih dahulu.');
+    if (!['Piano','Gitar','Music Technology'].includes(instrument)) throw new Error('Pilih instrumen terlebih dahulu.');
     tx.set(studentRef,{ name:data.name, email:data.email, instrument, grade, completed:[] });
     tx.update(applicationRef,{ status:'approved' });
   });
