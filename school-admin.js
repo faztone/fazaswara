@@ -20,9 +20,9 @@ function portalEntry(ctx,collection,id,data,type) {
    .filter(Boolean).join('\n');
  return {type,title:data.title||pages[collection]||'Pembelajaran',date:data.date||'',body,grade:data.grade??0,
    pkg:data.pkg||'',schoolCollection:collection,schoolId:id,skills:Array.isArray(data.skills)?data.skills:[],
-   objective:data.objective||'',requirement:data.requirement||'',meeting:data.meeting||'',done:false,createdAt:data.createdAt||ctx.s.serverTimestamp()};
+   objective:data.objective||'',requirement:data.requirement||'',meeting:data.meeting||'',hasPdf:Boolean(data.pdfParts),done:false,createdAt:data.createdAt||ctx.s.serverTimestamp()};
 }
-async function writePortalRecords(ctx,collection,id,data,includeSource=false) {
+async function writePortalRecords(ctx,collection,id,data,includeSource=false,pdfParts=null,previousParts=0) {
  const types=portalTypes(collection);
  if(!data.uid||!types.length) { if(includeSource)await ctx.s.setDoc(ctx.ref(collection,id),data); return; }
  const studentRef=ctx.ref('students',data.uid),packageRef=data.pkg?ctx.ref('packages',data.pkg):null;
@@ -33,6 +33,7 @@ async function writePortalRecords(ctx,collection,id,data,includeSource=false) {
    String(data.name||packageData.name||'').toLowerCase().includes('guitar')?'Gitar':String(data.name||packageData.name||'').toLowerCase().includes('piano')?'Piano':'Music Technology';
  const batch=ctx.s.writeBatch(ctx.db);
  if(includeSource)batch.set(ctx.ref(collection,id),data);
+ if(pdfParts){pdfParts.forEach((bytes,i)=>batch.set(ctx.ref('awards',id,'pdfParts',String(i)),{bytes:ctx.s.Bytes.fromUint8Array(bytes)}));for(let i=pdfParts.length;i<previousParts;i++)batch.delete(ctx.ref('awards',id,'pdfParts',String(i)));}
  batch.set(studentRef,{name:existing.name||data.email||packageData.email||'Murid',email:existing.email||data.email||packageData.email||'',instrument:existing.instrument||instrument,grade:Number.isInteger(existing.grade)?existing.grade:Number(data.grade??packageData.grade)||0,completed:existing.completed||[]},{merge:true});
  types.forEach(type=>batch.set(ctx.ref('students',data.uid,'entries','school-'+type+'-'+collection+'-'+id),portalEntry(ctx,collection,id,data,type)));
  await batch.commit();
@@ -57,6 +58,15 @@ async function ensurePortalRecords(ctx,collection,id,data) {
  if(existing.every(snap=>snap.exists())&&student.exists())return;
  await syncPortalRecords(ctx,collection,id,data);
 }
+const CERTIFICATE_MAX_BYTES=5*1024*1024, CERTIFICATE_PART_BYTES=600000;
+async function publishCertificate(ctx,id,data,file,previousParts=0){
+ if(!file||!file.size||file.size>CERTIFICATE_MAX_BYTES)throw Error('Pilih PDF maksimal 5 MB.');
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ if(String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-')throw Error('File harus berupa PDF yang valid.');
+ const parts=[];for(let offset=0;offset<bytes.length;offset+=CERTIFICATE_PART_BYTES)parts.push(bytes.slice(offset,offset+CERTIFICATE_PART_BYTES));
+ const record={...data,pdfParts:parts.length,pdfSize:bytes.length,pdfName:(file.name||'sertifikat.pdf').slice(0,250)};
+ await writePortalRecords(ctx,'awards',id,record,true,parts,Math.min(9,Math.max(0,Number(previousParts)||0)));
+}
 async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  if(!u||!(await ctx.s.getDoc(ctx.ref('admins',u.uid))).data()?.enabled){root.replaceChildren(link('Masuk sebagai admin','/admin/'));return}
  const cfgRef=ctx.ref('schoolSettings','public');
@@ -65,7 +75,7 @@ async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  if(!(await ctx.s.getDoc(cfgRef)).exists())await ctx.s.runTransaction(ctx.db,async tx=>{const snaps=await Promise.all(expected.map(([ref])=>tx.get(ref)));snaps.forEach((snap,i)=>{if(!snap.exists())tx.set(...expected[i])})});
  else {const techRef=ctx.ref('programs','technology');if(!(await ctx.s.getDoc(techRef)).exists())await ctx.s.setDoc(techRef,catalogSeed.technology)}
  let cfg=(await ctx.s.getDoc(cfgRef)).data();if(view==='settings'&&!('qrisMerchant' in cfg)){const additions={qrisBytes:null,qrisType:'',qrisName:'',qrisMerchant:'Faza Gaming Store'};await ctx.s.updateDoc(cfgRef,additions);cfg={...cfg,...additions}}root.replaceChildren(node('h1',pages[view]));const menu=node('details',undefined,'school-admin-nav'),summary=node('summary','Menu admin · '+pages[view]),nav=node('nav');nav.setAttribute('aria-label','Navigasi dashboard admin');nav.append(link('Ringkasan','/admin/'));for(const [key,label] of Object.entries(pages)){const item=link(label,'/admin/'+key+'/');if(key===view)item.setAttribute('aria-current','page');nav.append(item)}menu.append(summary,nav);root.append(menu);
- const pageHelp={curriculum:'Modul dan kompetensi yang disimpan di sini langsung muncul di menu Skill Challenges murid.',materials:'Materi yang ditambahkan di sini langsung muncul di menu Learning Materials murid.',schedule:'Jadwal sesi yang ditambahkan di sini langsung muncul di Lesson Schedule murid.',assignments:'Tugas langsung muncul di Practice Assignment. Kiriman murid tersedia di sini untuk ditinjau.',progress:'Catatan perkembangan dan nilai tampil di Teacher Feedback serta Assessment murid.',certificates:'Sertifikat yang diterbitkan di sini langsung muncul di menu Certificate murid.',songs:'Lagu di sini tampil di Song Library murid sesuai instrumen dan grade.'};
+ const pageHelp={curriculum:'Modul dan kompetensi yang disimpan di sini langsung muncul di menu Skill Challenges murid.',materials:'Materi yang ditambahkan di sini langsung muncul di menu Learning Materials murid.',schedule:'Jadwal sesi yang ditambahkan di sini langsung muncul di Lesson Schedule murid.',assignments:'Tugas langsung muncul di Practice Assignment. Kiriman murid tersedia di sini untuk ditinjau.',progress:'Catatan perkembangan dan nilai tampil di Teacher Feedback serta Assessment murid.',certificates:'Unggah PDF sertifikat untuk dikirim ke menu Sertifikat murid. Maksimal 5 MB per file.',songs:'Lagu di sini tampil di Song Library murid sesuai instrumen dan grade.'};
  if(pageHelp[view])root.append(node('p',pageHelp[view],'school-linked-help'));
  const panel=title=>{const el=node('section',undefined,'school-panel');el.append(node('h2',title));root.append(el);return el};
  const reload=()=>location.reload();
@@ -131,7 +141,26 @@ async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  if(view==='schedule'){for(const req of await ctx.list('reschedules',ctx.s.where('pkg','==',p.id))){el.append(node('p','Usulan jadwal: '+req.request),button('Konfirmasi perubahan jadwal',async()=>{const batch=ctx.s.writeBatch(ctx.db);batch.update(ctx.ref('lessons',req.id),{date:req.request});batch.delete(ctx.ref('reschedules',req.id));await batch.commit();reload()}))}}
  if(view==='packages'){edit(el,{teacher:p.teacher,grade:p.grade,status:p.status},{teacher:'Pengajar',grade:'Grade 0–5',status:'Status (active / expired)'},async v=>{if(v.grade>5||!['active','expired'].includes(v.status))throw Error('Periksa grade dan status.');await ctx.s.updateDoc(ctx.ref('packages',p.id),v);const studentRef=ctx.ref('students',p.uid),student=await ctx.s.getDoc(studentRef);if(student.exists())await ctx.s.updateDoc(studentRef,{grade:v.grade})});continue}
  const collection={schedule:'lessons',assignments:'assignments',materials:'materials',progress:'evaluations',certificates:'awards',curriculum:'modules'}[view];if(!collection)continue;
- const records=await ctx.list(collection,ctx.s.where('pkg','==',p.id));for(const row of records){await ensurePortalRecords(ctx,collection,row.id,row);el.append(node('p',[row.title,row.date,row.status,row.body].filter(Boolean).join(' · ')));
+ const records=await ctx.list(collection,ctx.s.where('pkg','==',p.id));if(view==='certificates'){
+   for(const row of records){
+     await ensurePortalRecords(ctx,collection,row.id,row);
+     const box=node('section',undefined,'school-panel');box.append(node('h3',row.title||'Sertifikat'),node('p',[row.date,row.pdfName||'PDF belum diunggah'].filter(Boolean).join(' · ')));
+     const file=field(box,row.pdfParts?'Ganti PDF sertifikat':'Unggah PDF sertifikat','',null,'file');file.accept='application/pdf,.pdf';
+     box.append(button(row.pdfParts?'Ganti PDF':'Kirim PDF ke murid',async()=>{
+       const {id,...data}=row;await publishCertificate(ctx,id,data,file.files[0],row.pdfParts||0);
+       notice('PDF sertifikat sudah dikirim ke portal murid.');await new Promise(resolve=>setTimeout(resolve,900));reload();
+     }));el.append(box);
+   }
+   const title=field(el,'Judul sertifikat','Sertifikat Kelulusan'),date=field(el,'Tanggal terbit',new Date().toLocaleDateString('sv-SE'),null,'date'),file=field(el,'File sertifikat PDF (maks. 5 MB)','',null,'file');
+   file.accept='application/pdf,.pdf';
+   el.append(button('Terbitkan PDF sertifikat',async()=>{
+     if(!title.value.trim()||!date.value)throw Error('Isi judul dan tanggal terbit.');
+     const ref=ctx.s.doc(ctx.s.collection(ctx.db,'awards'));
+     await publishCertificate(ctx,ref.id,{uid:p.uid,pkg:p.id,grade:p.grade,title:title.value.trim(),date:date.value,status:'open'},file.files[0]);
+     notice('PDF sertifikat sudah dikirim ke portal murid.');await new Promise(resolve=>setTimeout(resolve,900));reload();
+   }));continue;
+ }
+ for(const row of records){await ensurePortalRecords(ctx,collection,row.id,row);el.append(node('p',[row.title,row.date,row.status,row.body].filter(Boolean).join(' · ')));
  if(view==='schedule'&&row.status!=='completed')el.append(button('Konfirmasi sesi selesai',async()=>{if(confirm('Kurangi satu sesi untuk pertemuan ini?')){await completeLesson(ctx,p.id,row.id);reload()}}));
  if(view==='curriculum'){edit(el,{title:row.title,body:row.body,objective:row.objective||'',skills:row.skills||[],requirement:row.requirement||'',sequence:row.sequence||0,grade:row.grade},{title:'Judul',body:'Modul',objective:'Tujuan belajar',skills:'Kompetensi',requirement:'Syarat kelulusan',sequence:'Urutan',grade:'Grade'},async data=>{await ctx.s.updateDoc(ctx.ref(collection,row.id),data);await syncPortalRecords(ctx,collection,row.id,{...row,...data})})}
  if(view==='assignments'){
