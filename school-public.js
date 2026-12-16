@@ -43,17 +43,36 @@ async function enroll(ctx,programs,cfg){
  function render(){root.replaceChildren(node('small','ENROLLMENT · '+step+' / 10'),node('h1',stages[step-1]));const progress=node('progress');progress.max=10;progress.value=step;root.append(progress);const f=node('form',undefined,'school-panel');root.append(f);
  if(step===1){const choices=[...new Set(programs.map(x=>x.group))];const pick=field(f,'Program',groupNames[group],choices.map(x=>groupNames[x]));pick.onchange=()=>{group=choices.find(x=>groupNames[x]===pick.value);p=programs.find(x=>x.group===group);spec=p.specializations[0]}}
  if(step===2){const list=programs.filter(x=>x.group===group).flatMap(x=>x.specializations.map(s=>({p:x,s})));const pick=field(f,'Spesialisasi',spec,list.map(x=>x.s));pick.onchange=()=>{const row=list[pick.selectedIndex];p=row.p;spec=row.s}}
- if(step===3){const pick=field(f,'Paket',monthly?'Monthly Package':'Single Session',['Single Session','Monthly Package']);pick.onchange=()=>{monthly=pick.selectedIndex===1;render()};summary(f);showBenefits(f,p.benefits)}
+ if(step===3){const pick=field(f,'Paket',monthly?'Monthly Package':'Single Session',['Single Session','Monthly Package']);pick.onchange=()=>{monthly=pick.selectedIndex===1;render()};summary(f);const benefits=node('details');benefits.append(node('summary','Fasilitas yang termasuk'));showBenefits(benefits,p.benefits);f.append(benefits)}
  if(step===4){const pick=field(f,'Cara belajar',method,['Online Class','Offline Class','Home Visit']);pick.onchange=()=>{method=pick.value;render()};summary(f)}
  if(step===5){const i=field(f,'Preferensi hari dan jam (contoh Sabtu 10.00 WIB)',when);i.required=true;i.maxLength=100;i.oninput=()=>when=i.value;f.append(node('p','Admin akan mengonfirmasi jadwal final.'))}
  let authenticate;
- if(step===6){if(ctx.auth.currentUser)f.append(node('p',ctx.auth.currentUser.email));else{const mode=field(f,'Akun','Masuk',['Masuk','Daftar']);const email=field(f,'Email','',null,'email'),pw=field(f,'Kata sandi','',null,'password');email.required=pw.required=true;authenticate=async()=>{const fn=mode.value==='Daftar'?ctx.authSdk.createUserWithEmailAndPassword:ctx.authSdk.signInWithEmailAndPassword;await fn(ctx.auth,email.value.trim(),pw.value);await account()}}}
+ if(step===6){if(ctx.auth.currentUser)f.append(node('p',ctx.auth.currentUser.email));else{f.append(node('p','Baru pertama kali? Daftar akun dengan email. Jika sudah punya akun, pilih Masuk. Penawaran diperiksa otomatis tanpa kode promo.','offer-help'));const mode=field(f,'Akun','Daftar',['Masuk','Daftar']);const email=field(f,'Email','',null,'email'),pw=field(f,'Kata sandi','',null,'password');email.required=pw.required=true;authenticate=async()=>{const fn=mode.value==='Daftar'?ctx.authSdk.createUserWithEmailAndPassword:ctx.authSdk.signInWithEmailAndPassword;await fn(ctx.auth,email.value.trim(),pw.value);await account()}}}
  if(step===7){summary(f);f.append(node('p',when+' · '+ctx.auth.currentUser.email));showBenefits(f,p.benefits)}
  const actions=node('div',undefined,'school-actions');if(step>1)actions.append(button('Kembali',()=>{step--;render()}));const next=node('button',step===7?'Ajukan enrollment':'Lanjut','school-button');actions.append(next);f.append(actions);
  f.onsubmit=async e=>{e.preventDefault();if(saving)return;saving=true;next.disabled=true;try{if(authenticate)await authenticate();if(step<7){step++;render();return}
  const u=ctx.auth.currentUser,q=quote(p,cfg,monthly,eligible,method);await ctx.s.setDoc(ctx.ref('checkout',u.uid),{uid:u.uid,email:u.email,program:p.id,name:p.name,spec,monthly,method,schedule:when,regular:q.regular,price:q.price,total:q.total,sessions:q.sessions,duration:p.duration,createdAt:ctx.s.serverTimestamp(),status:method==='Home Visit'?'quotation':'payment',offer:q.price<q.regular});
  location.assign('/account/?view=payments')}catch(err){notice(err.message)}finally{next.disabled=false;saving=false}}}
- function summary(f){const q=quote(p,cfg,monthly,ctx.auth.currentUser?eligible:true,method);f.append(node('h3',p.name),node('p',spec+' · '+q.sessions+' sesi × '+p.duration+' menit · '+method),node('p','Reguler '+rupiah(q.regular)+' · Total '+rupiah(q.total)+(method==='Home Visit'?' + transportasi sesuai konfirmasi admin':'')));if(!ctx.auth.currentUser)f.append(node('small','Penawaran pembelian pertama dikonfirmasi setelah login.'))}
+ function summary(f){
+  const signedIn=Boolean(ctx.auth.currentUser),q=quote(p,cfg,monthly,signedIn?eligible:true,method);
+  f.append(node('h3',p.name),node('p',spec+' · '+q.sessions+' sesi × '+p.duration+' menit · '+method));
+  const box=node('section',undefined,'offer-summary');box.setAttribute('aria-label','Ringkasan harga');
+  const saved=q.regular-q.price;
+  if(saved>0){
+   box.append(node('strong',signedIn?'Penawaran murid baru aktif':'Penawaran murid baru'),node('del',rupiah(q.regular)),node('p',rupiah(q.price)+' · Hemat '+rupiah(saved),'offer-price'));
+   box.append(node('small',signedIn?'Diskon diterapkan otomatis pada pembelian pertama.':'Harga perkiraan. Daftar atau masuk untuk memeriksa kelayakan akun.'));
+  }else{
+   box.append(node('strong','Harga reguler'),node('p',rupiah(q.price),'offer-price'));
+   box.append(node('small',!cfg.offerEnabled||!p.offerEnabled?'Penawaran program ini sedang tidak aktif.':signedIn&&!eligible?'Akun ini sudah pernah mengaktifkan paket. Penawaran berlaku untuk pembelian pertama.':'Belum ada potongan harga untuk pilihan ini.'));
+  }
+  const registration=cfg.registration||0,extra=q.total-q.price-registration;
+  if(extra>0)box.append(node('p','Tambahan offline '+rupiah(extra)));
+  if(registration>0)box.append(node('p','Biaya pendaftaran '+rupiah(registration)));
+  box.append(node('p','Total '+rupiah(q.total),'offer-total'));
+  if(method==='Home Visit')box.append(node('small','Biaya transportasi dikonfirmasi admin.'));
+  f.append(box);
+  if(!signedIn)f.append(node('p','Cara mendapatkan penawaran: lanjutkan formulir, daftar atau masuk, lalu periksa total sebelum mengajukan. Tidak perlu kode promo.','offer-help'));
+ }
  render()}
 start().catch(e=>{root.textContent='Data belum dapat dimuat.';notice(e.message)});
 
