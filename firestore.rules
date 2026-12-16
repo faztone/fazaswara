@@ -163,6 +163,13 @@ service cloud.firestore {
       allow read: if coll in ['modules','materials','assignments'] && (admin() || (owner(resource.data.uid) && entitled(resource.data.pkg,resource.data.grade)));
       allow write: if coll in ['packages','orderHistory','receipts','lessons','evaluations','awards','materials','modules','assignments'] && admin();
     }
+    match /awards/{id}/pdfParts/{part} {
+      allow get: if admin() || owner(get(/databases/$(database)/documents/awards/$(id)).data.uid);
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['bytes'])
+        && request.resource.data.bytes is bytes && request.resource.data.bytes.size() > 0
+        && request.resource.data.bytes.size() <= 600000;
+      allow delete: if admin();
+    }
     match /submissions/{id} {
       allow get: if admin() || owner(get(/databases/$(database)/documents/assignments/$(id)).data.uid);
       allow create, update: if owner(request.resource.data.uid)
