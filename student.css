@@ -39,3 +39,5 @@
   .print-certificate {position:absolute;top:0;left:0;width:100%;padding:40px;border:3px solid #d92e37}
   .print-certificate button {display:none}
 }
+
+.portal-source{font-size:12px;color:#5c6a70}.entry-status{display:block;margin:8px 0;color:#315e52}.module-requirement{padding:10px;background:#f4f6f4;border-radius:8px}
