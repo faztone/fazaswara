@@ -5,6 +5,7 @@ export function node(tag,text,cls){const n=document.createElement(tag);if(text!=
 export function link(label,url){const a=node('a',label,'school-link');a.href=url;return a}
 export function button(label,action){const b=node('button',label,'school-button');b.type='button';b.onclick=async()=>{b.disabled=true;try{await action()}catch(e){notice(errorText(e))}finally{b.disabled=false}};return b}
 export function notice(message){const box=document.querySelector('#school-status');if(box){box.textContent=message;box.hidden=!message}}
+export function dataUrl(bytes,type){const data=bytes.toUint8Array();let binary='';for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));return 'data:'+type+';base64,'+btoa(binary)}
 export function field(parent,label,value='',options=null,type='text'){
  const wrap=node('label',label), input=node(options?'select':'input');if(options)for(const item of options){const o=node('option',item);o.value=item;input.append(o)}else input.type=type;
  input.value=value;wrap.append(input);parent.append(wrap);return input;

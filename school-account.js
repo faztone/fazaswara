@@ -1,4 +1,4 @@
-import {context,node,button,link,field,notice} from './school-ui.js';
+import {context,node,button,link,field,notice,dataUrl} from './school-ui.js';
 import {rupiah} from './school-catalog.js';
 import {saveFile,download} from './school-orders.js';
 const root=document.querySelector('#school-content');
@@ -14,8 +14,11 @@ async function start(){const ctx=await context(),u=ctx.auth.currentUser;if(!u){r
  if(d.status==='verified')el.append(node('p','Pembayaran terverifikasi. Menunggu persetujuan enrollment.'));
  if(d.status==='payment'){
    const instructions=typeof cfg?.payment==='string'?cfg.payment.trim():'';
-   if(instructions){
-     el.append(node('h3','Instruksi pembayaran'),node('p',instructions),node('p','Setelah transfer, unggah foto struk atau PDF konfirmasi transaksi. Admin akan memeriksa pembayaran sebelum mengaktifkan akses belajar.','payment-help'));
+   if(instructions||cfg?.qrisBytes){
+     el.append(node('h3','Instruksi pembayaran'));
+     if(instructions)el.append(node('p',instructions));
+     if(cfg?.qrisBytes){const image=node('img');image.src=dataUrl(cfg.qrisBytes,cfg.qrisType);image.alt='QRIS pembayaran atas nama '+(cfg.qrisMerchant||'merchant');image.width=260;image.loading='lazy';el.append(node('p','QRIS · '+(cfg.qrisMerchant||'Nama merchant belum diisi')),image,node('p','Scan QRIS dengan aplikasi pembayaran kamu, pastikan nama merchant sesuai, lalu selesaikan pembayaran.'))}
+     el.append(node('p','Setelah transfer, unggah foto struk atau PDF konfirmasi transaksi. Admin akan memeriksa pembayaran sebelum mengaktifkan akses belajar.','payment-help'));
      const proof=await ctx.s.getDoc(ctx.ref('paymentProofs',u.uid));
      if(proof.exists())el.append(node('p','Bukti pembayaran sudah dikirim. Menunggu verifikasi admin.','payment-state'));
      else{
@@ -24,7 +27,7 @@ async function start(){const ctx=await context(),u=ctx.auth.currentUser;if(!u){r
        input.accept='image/jpeg,image/png,application/pdf';
        el.append(button('Unggah bukti pembayaran',async()=>{await saveFile(ctx,ctx.ref('paymentProofs',u.uid),input.files[0],cfg,{uid:u.uid},['image/jpeg','image/png','application/pdf']);location.reload()}));
      }
-   }else el.append(node('h3','Menunggu instruksi pembayaran'),node('p','Admin belum mengisi instruksi pembayaran. Kamu belum perlu transfer atau mengunggah bukti. Cek halaman ini lagi setelah admin mengirim instruksi.','payment-state'));
+   }else el.append(node('h3','Menunggu instruksi pembayaran'),node('p','Admin belum mengisi instruksi atau mengunggah QRIS. Kamu belum perlu transfer atau mengunggah bukti. Cek halaman ini lagi setelah admin mengirim instruksi.','payment-state'));
  }}
  for(const p of packages){const el=panel('Invoice '+p.id);el.append(node('p',[p.name,p.paidAt.toDate().toLocaleDateString('id-ID'),rupiah(p.total),'Lunas'].join(' · ')),button('Download invoice',()=>{const content=['FAZASWARA','Invoice '+p.id,u.email,p.name,p.spec,p.sessions+' sesi','Total '+rupiah(p.total),'Lunas '+p.paidAt.toDate().toLocaleDateString('id-ID')].join('\n');download({name:'Invoice-'+p.id+'.txt',bytes:{toUint8Array:()=>new TextEncoder().encode(content)}})}))}
  for(const d of await ctx.list('orderHistory',own))panel(d.name+' · Pendaftaran ditolak');if(!packages.length&&!order.exists())panel('Belum ada pembayaran');return}

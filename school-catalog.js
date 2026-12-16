@@ -15,7 +15,7 @@ export const catalogSeed = Object.fromEntries(rows.map(([id,name,duration,regula
  name,duration,regular,offer,monthly,monthlyRegular:regular*4,sessions:4,group:['piano','guitar'].includes(id)?id:'technology',description,
  specializations:(spec||name).split('|'),benefits,active:true,offerEnabled:true
 }]));
-export const settingsSeed={offline:15000,registration:0,trialMinutes:30,trialPrice:0,payment:'',expiryDays:0,offerEnabled:true,reschedule:'Ajukan perubahan jadwal kepada pengajar.',maxBytes:700000,types:['application/pdf','audio/mpeg','audio/wav','audio/midi','audio/x-midi','video/mp4','application/zip','image/jpeg','image/png']};
+export const settingsSeed={offline:15000,registration:0,trialMinutes:30,trialPrice:0,payment:'',qrisBytes:null,qrisType:'',qrisName:'',qrisMerchant:'Faza Gaming Store',expiryDays:0,offerEnabled:true,reschedule:'Ajukan perubahan jadwal kepada pengajar.',maxBytes:700000,types:['application/pdf','audio/mpeg','audio/wav','audio/midi','audio/x-midi','video/mp4','application/zip','image/jpeg','image/png']};
 export function quote(program,settings,monthly,eligible,method) {
  const regular=monthly?program.monthlyRegular:program.regular;
  const sessions=monthly?program.sessions:1;
