@@ -30,8 +30,8 @@
   <p id="admin-status" class="notice" role="status"></p>
   <div id="dashboard" hidden>
     <div class="admin-layout">
-      <aside class="admin-sidebar">
-        <div class="sidebar-label">MENU ADMIN</div>
+      <details id="admin-menu" class="admin-sidebar" open>
+        <summary class="sidebar-label"><span>MENU ADMIN</span><span id="admin-menu-current">Ringkasan</span></summary>
         <nav aria-label="Navigasi admin" id="admin-nav">
           <a href="/admin/pricing/">Programs &amp; Pricing</a>
           <a href="/admin/enrollments/">Enrollment &amp; pembayaran</a>
@@ -44,7 +44,7 @@
           <a href="/admin/pembelajaran/" data-admin-route="learning">Pembelajaran &amp; ujian</a>
           <a href="/admin/lagu/" data-admin-route="songs">Perpustakaan lagu</a>
         </nav>
-      </aside>
+      </details>
       <div class="admin-content">
         <div class="admin-page-heading"><span class="eyebrow">DASHBOARD ADMIN</span><h1 id="admin-page-title">Ringkasan</h1><p id="admin-page-description">Pantau kegiatan studio dari sini.</p></div>
         <p id="learning-status" role="status" class="notice"></p>
