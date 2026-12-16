@@ -121,3 +121,51 @@
   .admin-site .record-actions button {flex:1}
   .admin-site .form-row {grid-template-columns:1fr}
 }
+
+
+/* Responsive dashboard: collapse navigation before the desktop site scales down on phones. */
+.admin-sidebar>summary{cursor:pointer;list-style:none}
+.admin-sidebar>summary::-webkit-details-marker{display:none}
+@media(max-width:1100px){
+ .admin-shell{padding:20px}
+ .admin-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .admin-sidebar{position:static;padding:0 12px;border-radius:14px}
+ .admin-sidebar>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 2px;color:var(--admin-ink);font-size:15px}
+ .admin-sidebar>summary::after{content:'Buka menu';color:var(--admin-accent);font-size:13px;font-weight:700}
+ .admin-sidebar[open]>summary::after{content:'Tutup'}
+ #admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 12px}
+ #admin-nav a{min-width:0;min-height:44px;white-space:normal;padding:8px 10px;font-size:14px;line-height:1.25}
+ .admin-header-inner{padding:12px 20px}
+ .admin-page-heading{margin:2px 0 14px}
+ .admin-page-heading h1{font-size:32px}
+ .admin-page-heading p{font-size:15px}
+ .admin-card{padding:18px;margin-bottom:12px;border-radius:14px}
+ .admin-card h2{font-size:22px}
+ .admin-card>p,.card-heading p{margin-bottom:12px}
+ .admin-site .record{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
+ .admin-site .record-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .admin-site .record-actions select{width:100%;min-width:0}
+ .admin-site .record-actions button{min-height:44px;font-size:15px}
+ .quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .admin-header-inner{padding:10px 14px}
+ .admin-header-actions{gap:6px}
+ .admin-header-actions .outline{min-height:40px;font-size:13px;padding:8px 10px}
+ .admin-shell{padding:12px}
+ .admin-page-heading h1{font-size:28px}
+ .admin-page-heading p{font-size:14px}
+ #admin-nav a{font-size:13px;padding:8px}
+ .admin-stats{gap:8px;margin-bottom:12px}
+ .stat-card{padding:12px;border-radius:12px}
+ .stat-card strong{font-size:26px}
+ .stat-card span,.stat-card small,.quick-links span{font-size:12px}
+ .quick-links{grid-template-columns:1fr;gap:8px}
+ .quick-links a{padding:12px}
+ .admin-site .record strong{font-size:16px}
+ .admin-site .record p{font-size:14px;line-height:1.4}
+ .admin-site .record-actions label{font-size:13px}
+ .admin-site .record-actions select{min-height:44px}
+ .admin-site .primary,.admin-site .outline{min-height:44px}
+ .admin-site .form-row{grid-template-columns:1fr}
+}
