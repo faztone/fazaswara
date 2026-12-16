@@ -12,7 +12,20 @@ async function start(){const ctx=await context(),u=ctx.auth.currentUser;if(!u){r
  if(view==='payments'){if(order.exists()){const d=order.data(),el=panel(d.name);el.append(node('p',d.spec+' · '+d.schedule+' · '+rupiah(d.total)));
  if(d.status==='quotation')el.append(node('p','Menunggu konfirmasi biaya transportasi.'));
  if(d.status==='verified')el.append(node('p','Pembayaran terverifikasi. Menunggu persetujuan enrollment.'));
- if(d.status==='payment'){el.append(node('p',cfg?.payment||'Admin sedang menyiapkan instruksi pembayaran.'));if(cfg?.payment){const proof=await ctx.s.getDoc(ctx.ref('paymentProofs',u.uid));el.append(node('p',proof.exists()?'Bukti diterima. Menunggu verifikasi.':'Unggah bukti setelah transfer.'));const input=field(el,'Bukti transfer (JPG, PNG, PDF)','',null,'file');input.accept='image/jpeg,image/png,application/pdf';el.append(button('Kirim bukti',async()=>{await saveFile(ctx,ctx.ref('paymentProofs',u.uid),input.files[0],cfg,{uid:u.uid},['image/jpeg','image/png','application/pdf']);location.reload()}))}}}
+ if(d.status==='payment'){
+   const instructions=typeof cfg?.payment==='string'?cfg.payment.trim():'';
+   if(instructions){
+     el.append(node('h3','Instruksi pembayaran'),node('p',instructions),node('p','Setelah transfer, unggah foto struk atau PDF konfirmasi transaksi. Admin akan memeriksa pembayaran sebelum mengaktifkan akses belajar.','payment-help'));
+     const proof=await ctx.s.getDoc(ctx.ref('paymentProofs',u.uid));
+     if(proof.exists())el.append(node('p','Bukti pembayaran sudah dikirim. Menunggu verifikasi admin.','payment-state'));
+     else{
+       el.append(node('p','Belum ada bukti pembayaran. Unggah setelah transfer selesai.','payment-state'));
+       const input=field(el,'Bukti transfer berupa foto struk atau konfirmasi transaksi (JPG, PNG, PDF)','',null,'file');
+       input.accept='image/jpeg,image/png,application/pdf';
+       el.append(button('Unggah bukti pembayaran',async()=>{await saveFile(ctx,ctx.ref('paymentProofs',u.uid),input.files[0],cfg,{uid:u.uid},['image/jpeg','image/png','application/pdf']);location.reload()}));
+     }
+   }else el.append(node('h3','Menunggu instruksi pembayaran'),node('p','Admin belum mengisi instruksi pembayaran. Kamu belum perlu transfer atau mengunggah bukti. Cek halaman ini lagi setelah admin mengirim instruksi.','payment-state'));
+ }}
  for(const p of packages){const el=panel('Invoice '+p.id);el.append(node('p',[p.name,p.paidAt.toDate().toLocaleDateString('id-ID'),rupiah(p.total),'Lunas'].join(' · ')),button('Download invoice',()=>{const content=['FAZASWARA','Invoice '+p.id,u.email,p.name,p.spec,p.sessions+' sesi','Total '+rupiah(p.total),'Lunas '+p.paidAt.toDate().toLocaleDateString('id-ID')].join('\n');download({name:'Invoice-'+p.id+'.txt',bytes:{toUint8Array:()=>new TextEncoder().encode(content)}})}))}
  for(const d of await ctx.list('orderHistory',own))panel(d.name+' · Pendaftaran ditolak');if(!packages.length&&!order.exists())panel('Belum ada pembayaran');return}
  if(!packages.length){for(const t of await ctx.list('trialRequests',own)){const trial=panel('Free trial · '+t.program);trial.append(node('p',t.schedule+' · '+t.status),node('p',t.placement||''));if(t.material?.startsWith('https://'))trial.append(link('Buka materi trial',t.material))}const el=panel(order.exists()?'Enrollment sedang diproses':'Belum ada paket');el.append(link(order.exists()?'Lihat status pembayaran':'Pilih program',order.exists()?'/account/?view=payments':'/enroll/'));return}
