@@ -111,16 +111,17 @@ function renderApplications(snapshot) {
   snapshot.docs.forEach(doc => {
     const app = doc.data(), row = node('div','','record'), info = node('div');
     info.append(node('strong',app.name), node('p',app.email), node('p','Menunggu persetujuan'));
-    const actions = node('div','','record-actions');
+    const actions = node('div','','record-actions'), fields = node('div','','record-fields'), buttons = node('div','','record-buttons');
+    actions.append(fields,buttons);
     const gradeLabel = node('label','Grade awal'), grade = document.createElement('select');
     for (let i = 0; i <= 5; i++) grade.append(option(String(i),'Grade ' + i));
-    gradeLabel.append(grade); actions.append(gradeLabel);
+    gradeLabel.append(grade); fields.append(gradeLabel);
     let instrument = ['Piano','Gitar'].includes(app.instrument) ? app.instrument : '';
     if (!['Piano','Gitar'].includes(instrument)) {
       const label = node('label','Instrumen'), select = document.createElement('select');
       select.append(option('','Pilih instrumen'),option('Piano','Piano'),option('Gitar','Gitar'));
       select.onchange = () => { instrument = select.value; approve.disabled = !instrument; };
-      label.append(select); actions.append(label);
+      label.append(select); fields.append(label);
     } else info.append(node('p',instrument));
     const approve = node('button','Setujui','primary'); approve.type = 'button'; approve.disabled = !instrument;
     const reject = node('button','Tolak','outline'); reject.type = 'button';
@@ -139,7 +140,7 @@ function renderApplications(snapshot) {
       catch (e) { say(errorText(e)); }
       finally { approve.disabled = !instrument; reject.disabled = false; }
     };
-    actions.append(approve,reject); row.append(info,actions); root.append(row);
+    buttons.append(approve,reject); row.append(info,actions); root.append(row);
   });
 }
 
