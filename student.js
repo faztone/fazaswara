@@ -69,6 +69,19 @@ async function downloadSchoolFile(entry) {
   const snap=await s.getDoc(s.doc(db,entry.schoolCollection,entry.schoolId));
   if(!snap.exists())throw new Error('File tidak ditemukan.');downloadBytes(snap.data().bytes,snap.data().name);
 }
+async function downloadCertificate(entry) {
+  const {db,dbSdk:s}=services;
+  const award=await s.getDoc(s.doc(db,'awards',entry.schoolId));
+  if(!award.exists())throw new Error('Sertifikat tidak ditemukan.');
+  const data=award.data(),count=data.pdfParts;
+  if(!Number.isInteger(count)||count<1||count>9)throw new Error('PDF sertifikat belum tersedia.');
+  const parts=await Promise.all(Array.from({length:count},(_,i)=>s.getDoc(s.doc(db,'awards',entry.schoolId,'pdfParts',String(i)))));
+  if(parts.some(part=>!part.exists()||!part.data().bytes))throw new Error('PDF sertifikat belum lengkap. Hubungi admin.');
+  const blob=new Blob(parts.map(part=>part.data().bytes.toUint8Array()),{type:'application/pdf'});
+  if(blob.size!==data.pdfSize)throw new Error('Ukuran PDF tidak sesuai. Hubungi admin.');
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=data.pdfName||'sertifikat.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
 function loadSubmissionStatus(entry) {
   const id=entry.schoolId;if(!id||Object.hasOwn(submissionCache,id)||submissionLoading.has(id))return;
   submissionLoading.add(id);const {db,dbSdk:s}=services;
@@ -259,10 +272,17 @@ function render() {
         }; card.append(b);
       }
       if (entry.type === 'certificate') {
-        const b = el('button','Cetak sertifikat','outline');
-        b.onclick = () => { card.classList.add('print-certificate'); window.print(); card.classList.remove('print-certificate'); };
-        card.prepend(el('span', 'FAZASWARA · SERTIFIKAT KELULUSAN','eyebrow'), el('h2',profile.name));
-        card.append(b);
+        card.prepend(el('span','FAZASWARA · SERTIFIKAT','eyebrow'));
+        if(entry.schoolCollection==='awards'&&entry.hasPdf){
+          const b=el('button','Unduh sertifikat PDF','outline');b.type='button';
+          b.onclick=async()=>{b.disabled=true;try{await downloadCertificate(entry)}catch(error){status(errorText(error))}finally{b.disabled=false}};
+          card.append(b);
+        }else if(entry.schoolCollection==='awards'){
+          card.append(el('p','PDF sertifikat sedang disiapkan admin.','entry-status'));
+        }else{
+          const b=el('button','Cetak sertifikat lama','outline');
+          b.onclick=()=>{card.classList.add('print-certificate');window.print();card.classList.remove('print-certificate')};card.append(b);
+        }
       }
       root.append(card);
     });
