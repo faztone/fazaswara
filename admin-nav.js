@@ -20,6 +20,8 @@ function displayPage(key) {
   });
   document.querySelector('#admin-page-title').textContent = page.title;
   document.querySelector('#admin-page-description').textContent = page.description;
+  const current = document.querySelector('#admin-menu-current');
+  if (current) current.textContent = page.title;
   document.title = page.title + ' · FAZASWARA';
   document.dispatchEvent(new CustomEvent('admin:page', { detail:key }));
 }
@@ -27,6 +29,8 @@ export function showAdminPage(key) {
   if (!adminPages[key]) return;
   if (location.pathname !== adminPages[key].path) history.pushState({}, '', adminPages[key].path);
   displayPage(key);
+  const menu = document.querySelector('#admin-menu');
+  if (menu && window.matchMedia('(max-width: 1100px)').matches) menu.open = false;
   window.scrollTo({ top:0, behavior:'instant' });
 }
 if (typeof document !== 'undefined') {
@@ -36,6 +40,8 @@ if (typeof document !== 'undefined') {
     svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
     path.setAttribute('d',adminPages[link.dataset.adminRoute].icon); svg.append(path); link.prepend(svg);
   });
+  const menu = document.querySelector('#admin-menu');
+  if (menu && window.matchMedia('(max-width: 1100px)').matches) menu.open = false;
   document.addEventListener('click', event => {
     const link = event.target.closest('a[data-admin-route]');
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
