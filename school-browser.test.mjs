@@ -19,7 +19,7 @@ try{
  await student.goto(origin);await student.getByRole('button',{name:'Monthly Package',exact:true}).click();assert.equal(await student.locator('.price-card').count(),3);assert.match(await student.locator('.price-amount').first().innerText(),/180.000/);
  assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await student.locator('.price-card').first().getByText('View Program Details').click();await student.getByRole('heading',{name:'Guitar Lessons',exact:true,level:1}).waitFor();
- await student.getByText('Get Started',{exact:true}).click();for(let i=0;i<4;i++)await student.getByRole('button',{name:'Lanjut',exact:true}).click();
+ await student.getByText('Get Started',{exact:true}).click();for(let i=0;i<5;i++)await student.getByRole('button',{name:'Lanjut',exact:true}).click();
  await student.getByLabel(/Preferensi hari/).fill('Sabtu 10.00');await student.getByText('Lanjut',{exact:true}).click();
  await student.getByLabel('Akun',{exact:true}).selectOption('Daftar');await student.getByLabel('Email',{exact:true}).fill('murid@example.test');await student.getByLabel('Kata sandi').fill('Student123!');await student.getByText('Lanjut',{exact:true}).click();await student.getByText('Ajukan enrollment').click();
  await student.locator('input[type=file]').setInputFiles({name:'receipt.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 TEST')});await student.getByText('Kirim bukti').click();await student.getByText(/Bukti diterima/).waitFor();
