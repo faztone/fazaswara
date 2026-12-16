@@ -1,5 +1,6 @@
 import {context,node,button,link,field,notice,dataUrl} from './school-ui.js';
 import {catalogSeed,settingsSeed,rupiah} from './school-catalog.js';
+import {trialConfirmationUrl,validateMeeting} from './school-whatsapp.js';
 import {finishOrder,completeLesson,download} from './school-orders.js';
 const root=document.querySelector('#school-content'),view=location.pathname.split('/')[2];
 const pages={pricing:'Program & Harga',enrollments:'Pendaftaran & Pembayaran',trials:'Permintaan Trial',payments:'Pembayaran',packages:'Paket Murid',curriculum:'Kurikulum',materials:'Materi',schedule:'Jadwal',assignments:'Tugas',progress:'Progres Murid',certificates:'Sertifikat',settings:'Pengaturan',songs:'Perpustakaan Lagu'};
@@ -126,7 +127,20 @@ async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  if(view==='pricing'){const schema={name:'Nama program',description:'Tujuan belajar',group:'Kategori (piano, guitar, technology)',specializations:'Spesialisasi (pisahkan dengan |)',regular:'Harga reguler sesi',offer:'Harga sesi pertama',monthlyRegular:'Harga reguler paket',monthly:'Harga paket pertama',duration:'Menit per sesi',sessions:'Jumlah sesi paket',active:'Aktif',offerEnabled:'Promo aktif',benefits:'Benefit (pisahkan dengan |)'};
  function editor(id,data,parent){edit(parent,data,schema,async d=>{if(!d.name||!d.sessions||!d.duration||!d.specializations.length||!['piano','guitar','technology'].includes(d.group)||d.offer>d.regular||d.monthly>d.monthlyRegular)throw Error('Periksa kategori, durasi, sesi, dan harga.');await ctx.s.setDoc(ctx.ref('programs',id),d)})}
  for(const {id,...p} of await ctx.list('programs')){const details=node('details',undefined,'school-panel');details.append(node('summary',p.name));editor(id,p,details);root.append(details)}const newId=ctx.s.doc(ctx.s.collection(ctx.db,'programs')).id;editor(newId,{...catalogSeed.technology,name:'',active:false},panel('Tambah program'));return}
- if(view==='trials'){const trials=await ctx.list('trialRequests');if(!trials.length)panel('Belum ada permintaan trial');for(const t of trials){const el=panel(t.name);el.append(node('p',[t.program,t.contact,t.schedule,t.status].join(' · ')));const dt=field(el,'Jadwal konfirmasi',t.schedule),uid=field(el,'ID murid untuk akses trial',t.uid||''),material=field(el,'Materi trial (URL HTTPS)',t.material||''),placement=field(el,'Hasil placement assessment',t.placement||'');el.append(button('Konfirmasi trial',async()=>{await ctx.s.updateDoc(ctx.ref('trialRequests',t.id),{status:'confirmed',schedule:dt.value,uid:uid.value.trim(),material:material.value.trim(),placement:placement.value.trim()});reload()}))}return}
+ if(view==='trials'){
+ const trials=await ctx.list('trialRequests');if(!trials.length)panel('Belum ada permintaan trial');
+ for(const t of trials){const el=panel(t.name);el.append(node('p',[t.program,t.contact,t.schedule,t.status].join(' · ')));
+ const dt=field(el,'Jadwal konfirmasi (sertakan zona waktu)',t.schedule),meeting=field(el,'Tautan pertemuan HTTPS (opsional)',t.meeting||'',null,'url');
+ const uid=field(el,'ID murid untuk akses trial',t.uid||''),material=field(el,'Materi trial (URL HTTPS)',t.material||''),placement=field(el,'Hasil placement assessment',t.placement||'');
+ const openChat=(url)=>{const a=link('Buka WhatsApp ke calon murid',url);a.target='_blank';a.rel='noopener noreferrer';el.append(a);location.assign(url)};
+ if(t.status==='confirmed'){try{el.append(link('Kirim ulang konfirmasi WhatsApp',trialConfirmationUrl(t, t.schedule, t.meeting||'')))}catch(err){el.append(node('p',err.message))}}
+ else el.append(button('Konfirmasi & buka WhatsApp',async()=>{
+  const schedule=dt.value.trim();if(!schedule)throw Error('Isi jadwal konfirmasi terlebih dahulu.');
+  const meetingUrl=validateMeeting(meeting.value);const url=trialConfirmationUrl(t,schedule,meetingUrl);
+  await ctx.s.updateDoc(ctx.ref('trialRequests',t.id),{status:'confirmed',schedule,meeting:meetingUrl,uid:uid.value.trim(),material:material.value.trim(),placement:placement.value.trim()});
+  notice('Jadwal disimpan. Kirim pesan konfirmasi melalui WhatsApp.');openChat(url);
+ }));
+ }return}
  if(view==='payments'||view==='enrollments'){
  const orders=await ctx.list('checkout');if(!orders.length)panel('Belum ada enrollment yang menunggu');
  for(const d of orders){const el=panel(d.email);el.append(node('p',[d.name,d.spec,d.method,d.schedule,rupiah(d.total),d.status].join(' · ')));const ref=ctx.ref('checkout',d.id);

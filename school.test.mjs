@@ -18,3 +18,12 @@ docs.set('lessons/one',{pkg:'invoice1',status:'open'});await completeLesson(ctx,
 for(const path of ['account','enroll','programs','trial','admin/pricing','admin/materials','admin/settings','admin/payments'])await access('dist/'+path+'/index.html');
 const html=await readFile('dist/index.html','utf8');assert.ok(html.includes('Your Musical Journey'));console.log('Pricing, activation, session balance and school routes passed.');
 
+
+import {normalizeWhatsApp,trialRequestUrl,trialConfirmationUrl,validateMeeting,ADMIN_WHATSAPP} from './school-whatsapp.js';
+assert.equal(normalizeWhatsApp('0859 1715 21040'),ADMIN_WHATSAPP);
+assert.equal(normalizeWhatsApp('+62 812 3456 7890'),'6281234567890');
+assert.throws(()=>normalizeWhatsApp('abc'));assert.throws(()=>validateMeeting('http://example.com'));
+const trial={name:'Ayu',contact:'081234567890',program:'Piano Lessons',schedule:'Sabtu 10.00 WIB'};
+assert.equal(new URL(trialRequestUrl(trial)).pathname,'/'+ADMIN_WHATSAPP);
+const confirmation=new URL(trialConfirmationUrl(trial,trial.schedule,'https://meet.example.com/abc'));
+assert.equal(confirmation.pathname,'/6281234567890');assert.match(confirmation.searchParams.get('text'),/Sabtu 10.00 WIB/);assert.match(confirmation.searchParams.get('text'),/https:\/\/meet.example.com\/abc/);

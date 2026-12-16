@@ -1,4 +1,5 @@
 import {context,catalog,node,button,link,notice,field,card,showBenefits,groupNames} from './school-ui.js';
+import {normalizeWhatsApp,trialRequestUrl} from './school-whatsapp.js';
 import {quote,rupiah} from './school-catalog.js';
 const root=document.querySelector('#school-content'), params=new URLSearchParams(location.search);
 async function start(){
@@ -24,7 +25,15 @@ function pricing(parent,programs,settings){const bar=node('div',undefined,'schoo
 function trial(ctx,cfg){root.append(node('h1','Book a Free Trial'),node('p',cfg.trialMinutes+' menit · '+rupiah(cfg.trialPrice)));const f=node('form',undefined,'school-panel');
  const name=field(f,'Nama'),contact=field(f,'WhatsApp'),group=field(f,'Program','Piano Lessons',Object.values(groupNames)),when=field(f,'Preferensi hari dan jam');for(const x of [name,contact,when]){x.required=true;x.maxLength=100}
  const send=node('button','Kirim permintaan','school-button');f.append(send);root.append(f);
- f.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{await ctx.s.addDoc(ctx.s.collection(ctx.db,'trialRequests'),{uid:ctx.auth.currentUser?.uid||'',name:name.value.trim(),contact:contact.value.trim(),program:group.value,schedule:when.value.trim(),status:'pending',createdAt:ctx.s.serverTimestamp()});root.replaceChildren(node('h1','Permintaan trial diterima'),node('p','Admin akan menghubungi kamu untuk konfirmasi jadwal.'))}catch(err){notice(err.message)}finally{send.disabled=false}}}
+ f.onsubmit=async e=>{e.preventDefault();if(send.disabled)return;send.disabled=true;
+ try{const phone=normalizeWhatsApp(contact.value);if(!name.value.trim()||!when.value.trim())throw Error('Isi nama dan preferensi jadwal.');
+ const request={uid:ctx.auth.currentUser?.uid||'',name:name.value.trim(),contact:phone,program:group.value,schedule:when.value.trim(),status:'pending'};
+ const url=trialRequestUrl(request);
+ await ctx.s.addDoc(ctx.s.collection(ctx.db,'trialRequests'),{...request,createdAt:ctx.s.serverTimestamp()});
+ const chat=link('Buka WhatsApp ke FAZASWARA',url);chat.target='_blank';chat.rel='noopener noreferrer';
+ root.replaceChildren(node('h1','Permintaan trial diterima'),node('p','Jadwal menunggu konfirmasi admin. Kirim pesan WhatsApp agar permintaanmu mudah ditemukan.'),chat);
+ location.assign(url);
+ }catch(err){notice(err.message)}finally{send.disabled=false}}}
 async function enroll(ctx,programs,cfg){
  const initial=programs.find(x=>x.id===params.get('program'))||programs[0];
  let group=initial.group,p=initial,spec=p.specializations[0],monthly=params.get('package')==='monthly',method='Online Class',when='',step=1,eligible=false,saving=false;

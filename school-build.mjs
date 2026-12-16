@@ -1,7 +1,7 @@
 import {mkdir,writeFile,copyFile} from 'node:fs/promises';
 const pages={programs:'school-public',enroll:'school-public',trial:'school-public',account:'school-account'};
 for(const route of ['pricing','enrollments','trials','payments','packages','curriculum','materials','schedule','assignments','progress','certificates','settings','songs'])pages['admin/'+route]='school-admin';
-for(const file of ['school-admin.js','school-ui.js','school-account.js','school-catalog.js','school-orders.js','school-public.js','school.css'])await copyFile(file,'dist/'+file);
+for(const file of ['school-admin.js','school-ui.js','school-account.js','school-catalog.js','school-orders.js','school-public.js','school-whatsapp.js','school.css'])await copyFile(file,'dist/'+file);
 for(const [path,module] of Object.entries(pages)){
  const dir='dist/'+path;await mkdir(dir,{recursive:true});
  await writeFile(dir+'/index.html',`<!doctype html>
