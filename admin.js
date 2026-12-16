@@ -87,11 +87,6 @@ function renderBookings() {
 $('#booking-filter').addEventListener('change', renderBookings);
 function subscribe() {
   const { db, dbSdk: s } = services;
-  s.runTransaction(db, async transaction => {
-    const refs = sampleCourses.map(course => s.doc(db, 'courses', course.id));
-    const snapshots = await Promise.all(refs.map(ref => transaction.get(ref)));
-    sampleCourses.forEach(({ id, ...course }, i) => { if (!snapshots[i].exists()) transaction.set(refs[i], course); });
-  }).catch(error => say(errorText(error)));
   unsub.push(s.onSnapshot(s.collection(db, 'courses'), snap => {
     courses = snap.docs.map(d => ({ ...d.data(), id: d.id })); renderCourses(); renderBookings();
   }, e => say(errorText(e))));

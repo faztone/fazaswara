@@ -8,7 +8,8 @@ async function start(){const ctx=await context('admin'),u=ctx.auth.currentUser;
  const cfgRef=ctx.ref('schoolSettings','public');
  // Seed missing documents only and recheck inside a transaction for concurrent admins.
  const expected=[[cfgRef,settingsSeed],...Object.entries(catalogSeed).map(([id,p])=>[ctx.ref('programs',id),p])];
- await ctx.s.runTransaction(ctx.db,async tx=>{const snaps=await Promise.all(expected.map(([ref])=>tx.get(ref)));snaps.forEach((snap,i)=>{if(!snap.exists())tx.set(...expected[i])})});
+ if(!(await ctx.s.getDoc(cfgRef)).exists())await ctx.s.runTransaction(ctx.db,async tx=>{const snaps=await Promise.all(expected.map(([ref])=>tx.get(ref)));snaps.forEach((snap,i)=>{if(!snap.exists())tx.set(...expected[i])})});
+ else {const techRef=ctx.ref('programs','technology');if(!(await ctx.s.getDoc(techRef)).exists())await ctx.s.setDoc(techRef,catalogSeed.technology)}
  let cfg=(await ctx.s.getDoc(cfgRef)).data();if(view==='settings'&&!('qrisMerchant' in cfg)){const additions={qrisBytes:null,qrisType:'',qrisName:'',qrisMerchant:'Faza Gaming Store'};await ctx.s.updateDoc(cfgRef,additions);cfg={...cfg,...additions}}root.replaceChildren(node('h1',pages[view]));const menu=node('details',undefined,'school-admin-nav'),summary=node('summary','Menu admin · '+pages[view]),nav=node('nav');nav.setAttribute('aria-label','Navigasi dashboard admin');nav.append(link('Ringkasan','/admin/'));for(const [key,label] of Object.entries(pages)){const item=link(label,'/admin/'+key+'/');if(key===view)item.setAttribute('aria-current','page');nav.append(item)}menu.append(summary,nav);root.append(menu);
  const panel=title=>{const el=node('section',undefined,'school-panel');el.append(node('h2',title));root.append(el);return el};
  const reload=()=>location.reload();
