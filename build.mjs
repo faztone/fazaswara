@@ -11,7 +11,7 @@ for (const { path } of Object.values(adminPages)) {
   await writeFile(directory + 'index.html', adminPage);
 }
 await mkdir('dist/assets', { recursive: true });
-for (const file of ['piano-studio.png', 'guitar-studio.webp', 'fazaswara-mark.svg', 'faza-piano.svg', 'music-technology.svg']) {
+for (const file of ['piano-studio.png', 'guitar-studio.webp', 'fazaswara-mark.svg', 'faza-piano.svg', 'music-technology.svg', 'fazaswara-social.jpg']) {
   await copyFile('assets/' + file, 'dist/assets/' + file);
 }
 let photoSection = '';
