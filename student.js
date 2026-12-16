@@ -297,7 +297,7 @@ function watchUser(user) {
     const request = $('#whatsapp-request');
     if (application.status === 'pending' && application.phone) {
       const message = `Permintaan pembuatan akun murid FAZASWARA%0ANama: ${encodeURIComponent(application.name || '')}%0AEmail: ${encodeURIComponent(application.email || '')}%0ANomor WhatsApp: ${encodeURIComponent(application.phone)}%0AProgram: ${encodeURIComponent(application.instrument || '')}%0APaket diminati: ${encodeURIComponent(application.package || '')}%0AMohon bantu proses persetujuan akun. (Kata sandi tidak disertakan)`;
-      request.href = `https://wa.me/6285917152104?text=${message}`; request.hidden = false;
+      request.href = `https://wa.me/62859171521040?text=${message}`; request.hidden = false;
     } else request.hidden = true;
   }
   subscriptions.push(s.onSnapshot(s.doc(db,'students',user.uid), { includeMetadataChanges:true }, snap => {
@@ -365,7 +365,7 @@ $('#student-register-form').onsubmit = async e => {
     await ensureStudentApplication(db,s,user,registrationDraft);
     const request = $('#whatsapp-request');
     const message = `Permintaan pembuatan akun murid FAZASWARA%0ANama: ${encodeURIComponent(name)}%0AEmail: ${encodeURIComponent(email)}%0ANomor WhatsApp: ${encodeURIComponent(phone)}%0AProgram: ${encodeURIComponent(instrument)}%0APaket diminati: ${encodeURIComponent(packageChoice)}%0AMohon bantu proses persetujuan akun. (Kata sandi tidak disertakan)`;
-    request.href = `https://wa.me/6285917152104?text=${message}`;
+    request.href = `https://wa.me/62859171521040?text=${message}`;
     request.hidden = false;
     registrationDraft = null;
     form.reset();
