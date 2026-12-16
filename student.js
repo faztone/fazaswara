@@ -220,7 +220,9 @@ function render() {
     }
     const items = (songs[profile.instrument] || []).map(([title,grade,focus]) => ({title,grade,focus}))
       .concat(library.filter(s => s.instrument === profile.instrument));
-    items.filter(s => s.grade <= grade).forEach(({title,grade:g,focus,url}) => {
+    const availableSongs=items.filter(s => Number(s.grade||0) <= grade);
+    if(!availableSongs.length)root.append(el('p','Belum ada lagu untuk instrumen dan grade-mu. Pengajar dapat menambahkannya lewat admin.'));
+    availableSongs.forEach(({title,grade:g,focus,url}) => {
       const card = el('article',undefined,'student-entry');
       card.append(el('h3',title), el('p','Grade ' + g + ' · ' + focus));
       if (url && /^https:\/\//i.test(url)) {
@@ -244,7 +246,7 @@ function render() {
         card.append(el('p',sent?'Tugas sudah dikirim ke pengajar.':'Unggah hasil latihan untuk dikirim ke pengajar.','entry-status'));
         if(sent){const download=el('button','Unduh kiriman terakhir','outline');download.onclick=()=>downloadBytes(sent.bytes,sent.name);card.append(download)}
         const upload=el('input');upload.type='file';upload.accept='.pdf,.mp3,.wav,.mid,.midi,.mp4,.zip,.jpg,.jpeg,.png';upload.setAttribute('aria-label','Pilih file tugas');
-        const send=el('button',sent?'Kirim ulang tugas':'Kirim tugas','outline');send.onclick=async()=>{const file=upload.files[0];if(!file)return status('Pilih file tugas terlebih dahulu.');if(file.size>700000)return status('Ukuran file maksimal 700 KB.');if(!file.type)return status('Jenis file tidak terbaca. Pilih PDF, audio, video, gambar, atau ZIP.');send.disabled=true;try{const {db,dbSdk:s,auth}=services;const ref=s.doc(db,'submissions',entry.schoolId);const data={uid:auth.currentUser.uid,pkg:entry.pkg,bytes:s.Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer())),type:file.type,name:file.name,createdAt:s.serverTimestamp()};await s.setDoc(ref,data);submissionCache[entry.schoolId]=data;status('Tugas berhasil dikirim ke pengajar.');render()}catch(error){status(errorText(error))}finally{send.disabled=false}};
+        const send=el('button',sent?'Kirim ulang tugas':'Kirim tugas','outline');send.onclick=async()=>{const file=upload.files[0];if(!file)return status('Pilih file tugas terlebih dahulu.');if(file.size>700000)return status('Ukuran file maksimal 700 KB.');if(!file.type)return status('Jenis file tidak terbaca. Pilih PDF, audio, video, gambar, atau ZIP.');send.disabled=true;try{const {db,dbSdk:s,auth}=services;const ref=s.doc(db,'submissions',entry.schoolId);const data={uid:auth.currentUser.uid,pkg:entry.pkg,bytes:s.Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer())),type:file.type,name:file.name,createdAt:s.serverTimestamp()};const batch=s.writeBatch(db);batch.set(ref,data);batch.update(s.doc(db,'students',auth.currentUser.uid,'entries',entry.id),{done:true});await batch.commit();submissionCache[entry.schoolId]=data;status('Tugas berhasil dikirim ke pengajar.');render()}catch(error){status(errorText(error))}finally{send.disabled=false}};
         card.append(upload,send);
       } else if (entry.type === 'assignment') {
         const b = el('button', entry.done ? 'Selesai ✓' : 'Tandai selesai','outline');
